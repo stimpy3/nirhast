@@ -199,7 +199,9 @@ The app already counts messages answered for her and actions done by voice, so t
 
 ---
 
-## 15. How we solve noise: hear the cook, not the kitchen
+## 15. Next prototype: how we will handle noise
+
+*Proposed method for the next prototype: we will build and test it there. Steps marked (Built) already run today.*
 
 The two hardest problems in Indian voice AI are mid-sentence code-switching and noisy audio, at low latency.
 A home kitchen has all three. Our method for noise, per 20 ms audio frame:
@@ -218,7 +220,9 @@ A home kitchen has all three. Our method for noise, per 20 ms audio frame:
 
 ---
 
-## 16. How we solve code-switching: "do thali, ek bina kanda, by 1 o'clock"
+## 16. Next prototype: how we will handle code-switching ("do thali, ek bina kanda, by 1 o'clock")
+
+*Proposed method for the next prototype: we will build and test it there. Steps marked (Built) already run today.*
 
 1. **Don't force one language.** Forcing Hindi makes the model translate English and Marathi words. Use language
    detection per utterance, or a code-mix model (Sarvam's `codemix` mode keeps English in English, Indic in Indic).
@@ -235,7 +239,9 @@ A home kitchen has all three. Our method for noise, per 20 ms audio frame:
 
 ---
 
-## 17. How we cut latency: reply in about a second
+## 17. Next prototype: how we will cut latency (target: reply in about a second)
+
+*Proposed method for the next prototype: we will build and test it there. Steps marked (Built) already run today.*
 
 T_reply = T_end-of-speech + T_upload + T_speech-to-text + T_understand + T_voice. Target: p50 < 1 s, p95 < 2 s.
 
@@ -249,7 +255,7 @@ T_reply = T_end-of-speech + T_upload + T_speech-to-text + T_understand + T_voice
    pre-generating the top 20 lines makes h ≈ 0.9. *(Built: cache.)*
 5. **Half-duplex:** the mic pauses while the app speaks, so it never answers itself. *(Built.)*
 
-**How we check it:** labelled clips (Hindi, Marathi, English, mixed) with fan, whistle, clangs and TV mixed in at
+**How we will test it in the next prototype:** labelled clips (Hindi, Marathi, English, mixed) with fan, whistle, clangs and TV mixed in at
 20 / 10 / 5 dB SNR. We track WER = (S + D + I) / N, **intent accuracy**, **false-"yes" rate (must stay 0)**, and
 p50 / p95 latency per stage. A change ships only if intent accuracy rises and false "yes" stays 0.
 Full methods: docs/VOICE-METHODS.md in the repo.

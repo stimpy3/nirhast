@@ -1,8 +1,8 @@
 # How Nirhast will solve the hard voice problems — methods
 
 The two hardest problems in Indian voice AI are **mid-sentence code-switching** and **noisy audio**, while keeping
-speech-to-text fast. A home kitchen has all three. This document says *how* we solve each, with the maths.
-"Now" marks what is already in the prototype; everything else is the next version.
+speech-to-text fast. A home kitchen has all three. This document proposes *how* we will solve each, with the maths. These are proposed methods: we will build and
+test them in the next prototype. "Now" marks the parts already in the current prototype.
 
 Audio is processed in frames of 20 ms (320 samples at 16 kHz), windowed (Hann) and transformed with an FFT, so
 for frame t we have energy E_t and power spectrum P_t(f).
@@ -165,7 +165,7 @@ Replies are fixed templates, so the voice audio is cached. With cache hit rate h
 
 ---
 
-## 4. How we check it (short)
+## 4. How we will test it in the next prototype (short)
 A fixed set of labelled clips — Hindi, Marathi, English and mixed, with fan, cooker whistle, clangs and TV mixed in
 at 20, 10 and 5 dB SNR — runs on every change. We report word error rate,
 
