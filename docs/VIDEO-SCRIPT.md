@@ -27,6 +27,10 @@ the differentiators get the time. Every scene shows the product working, not sli
 | **2:40–2:52** Different #5: forecast | Insights tab | Show **Today's forecast 18–22** and the bars. *"Every morning it tells her how many thalis to expect, from her own last four Saturdays."* |
 | **2:52–3:00** Close | Kitchen | *"Rules decide, the AI only sorts — so it never invents a price or a promise. Nirhast: the business keeps running while she cooks."* |
 
+## Optional extra line (only if there are seconds left)
+At the close, before the last sentence: *"Next, we're tackling the hardest part of Indian voice AI: mid-sentence
+code-switching and a noisy kitchen — so it ignores the pressure cooker, not the cook."* (Details: deck slide 15.)
+
 ## If something goes wrong while recording
 - Mic mishears → just say it again; if it keeps failing, tap the Yes/No buttons (they are part of the design: the
   error ladder ends in buttons).

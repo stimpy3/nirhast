@@ -199,10 +199,23 @@ The app already counts messages answered for her and actions done by voice, so t
 
 ---
 
-## 15. Next sprint
+## 15. Next sprint: the hard voice problems
 
-- **Hearing better in a noisy kitchen:** noise suppression tuned for cookers and fans; ignore loud bursts that aren't
-  speech; accept only answers that make sense for the question; learn from corrections ("galat, wapas").
+The two toughest problems in Indian voice AI are **mid-sentence code-switching** and **noisy audio**, while keeping
+speech-to-text fast. A home kitchen has all three at once. Our plan:
+
+- **Code-switching mid-sentence:** a cook says "do thali, ek bina kanda, by 1 o'clock" in one breath, in three
+  languages. We stop forcing one language on the speech model, give it mixed-language examples and the kitchen's own
+  words as hints, and normalise the output (Devanagari ↔ Roman, ५ = paanch = 5) before the rules read it.
+- **Local dialects and accents:** Marathi-accented Hindi, Bambaiya Hindi. Learn from every correction ("galat, wapas",
+  or a button tap after a wrong guess): save what was heard vs what was meant, and turn it into per-kitchen hints.
+- **Noisy kitchens:** ignore sounds that are loud but not speech (pressure-cooker whistle = one steady tone; a clang =
+  a sharp spike); cut fan and burner rumble; drop words the model invents on pure noise; when the app asked "Haan?",
+  accept only an answer and quietly ignore TV and helper chatter.
+- **Sub-second replies:** stop listening sooner when only "haan / nahi" is expected; stream audio to the speech model
+  instead of sending the whole clip; measure every step (mic → text → decision → voice) and publish the numbers.
+- **Measured, not claimed:** a test set of real kitchen recordings (with cooker, fan, TV) run on every change, with
+  accuracy per language mix and per noise type.
 - **Batches:** group orders by dish and delivery slot, read aloud: "Pehle 8 thali, 1 baje, Dadar wale."
 - **Voice signatures:** know whether the owner or a helper is speaking.
 - **Many kitchens:** phone-number login, each kitchen's data separate.
