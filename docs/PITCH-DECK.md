@@ -3,7 +3,7 @@
 Team SayLess · Scaler × Wispr Flow "India Runs on Voice" · Round 2 · Theme: Livelihoods and small business
 
 How to use this file:
-- One `##` heading = one slide. 16 slides (limit is 30 pages, 10 MB, PDF).
+- One `##` heading = one slide. 19 slides (limit is 30 pages, 10 MB, PDF).
 - **Judges read only the text, not the images.** So every slide says its point in words. Screenshots are a bonus.
 - Lines marked **[CHECK]** are things the team should confirm before submitting (a number or a choice that is ours to make).
 - Order is on purpose: what makes Nirhast different comes first (slides 4–9); common features are one slide (10).
@@ -199,23 +199,65 @@ The app already counts messages answered for her and actions done by voice, so t
 
 ---
 
-## 15. Next sprint: the hard voice problems
+## 15. How we solve noise: hear the cook, not the kitchen
 
-The two toughest problems in Indian voice AI are **mid-sentence code-switching** and **noisy audio**, while keeping
-speech-to-text fast. A home kitchen has all three at once. Our plan:
+The two hardest problems in Indian voice AI are mid-sentence code-switching and noisy audio, at low latency.
+A home kitchen has all three. Our method for noise, per 20 ms audio frame:
 
-- **Code-switching mid-sentence:** a cook says "do thali, ek bina kanda, by 1 o'clock" in one breath, in three
-  languages. We stop forcing one language on the speech model, give it mixed-language examples and the kitchen's own
-  words as hints, and normalise the output (Devanagari ↔ Roman, ५ = paanch = 5) before the rules read it.
-- **Local dialects and accents:** Marathi-accented Hindi, Bambaiya Hindi. Learn from every correction ("galat, wapas",
-  or a button tap after a wrong guess): save what was heard vs what was meant, and turn it into per-kitchen hints.
-- **Noisy kitchens:** ignore sounds that are loud but not speech (pressure-cooker whistle = one steady tone; a clang =
-  a sharp spike); cut fan and burner rumble; drop words the model invents on pure noise; when the app asked "Haan?",
-  accept only an answer and quietly ignore TV and helper chatter.
-- **Sub-second replies:** stop listening sooner when only "haan / nahi" is expected; stream audio to the speech model
-  instead of sending the whole clip; measure every step (mic → text → decision → voice) and publish the numbers.
-- **Measured, not claimed:** a test set of real kitchen recordings (with cooker, fan, TV) run on every change, with
-  accuracy per language mix and per noise type.
+1. **Cut rumble:** 2nd-order high-pass filter at 100 Hz removes fans and burners (speech starts ~85 Hz).
+2. **Learn the kitchen's noise level:** N_t = 0.95·N_(t−1) + 0.05·E_t while nobody speaks; speech must be
+   > ~9.5 dB above it. *(Built.)*
+3. **Loud is not speech — check the shape:** voice-band ratio (energy in 300–3,400 Hz), spectral flatness
+   SFM = geometric mean / arithmetic mean of the spectrum (fan ≈ 1, whistle ≈ 0), and tonal persistence
+   (**pressure-cooker whistle = one steady tone: peak/mean > 20 and pitch drift < 50 Hz for ≥ 300 ms → ignored**).
+   Clangs = energy jump > 10 dB that dies within 150 ms → ignored.
+4. Combined: p_speech = σ(w1·SNR + w2·VBR − w3·SFM − w4·whistle + b), with hysteresis (start > 0.6, stop < 0.4).
+5. **Clean the rest:** Wiener-style gain G(f) = max(1 − β·N(f)/P(f), 0.1); upgrade to RNNoise (Valin 2018).
+6. **Never act on invented words:** drop a segment when no_speech_prob > 0.6 and avg_logprob < −1, or
+   compression_ratio > 2.4 (Whisper's own failure signals, returned by Groq).
+
+---
+
+## 16. How we solve code-switching: "do thali, ek bina kanda, by 1 o'clock"
+
+1. **Don't force one language.** Forcing Hindi makes the model translate English and Marathi words. Use language
+   detection per utterance, or a code-mix model (Sarvam's `codemix` mode keeps English in English, Indic in Indic).
+2. **Contextual biasing:** the speech model's prompt carries the kitchen's own menu items, customer names and a
+   mixed-language example, raising the probability of exactly those words. *(Built: menu and names.)*
+3. **Normalise before the rules:** Devanagari → Roman; ०–९ → 0–9; number words in three languages, including
+   dedh = 1.5, dhai = 2.5, saade teen = 3.5. *(Built: digits and whole-number words; fractions are next.)*
+4. **Fuzzy match across accents:** sim(h, m) = 1 − EditDistance(h, m) / max(|h|, |m|), accept ≥ 0.8.
+5. **Use what the app just asked (Bayes):** P(intent | heard, state) ∝ P(heard | intent)·P(intent | state).
+   After "Haan?", yes / no / number / later get 90% of the prior. Act only if the posterior ≥ 0.6, else
+   "Phir boliye". TV and helper chatter fits no expected answer, so it is ignored quietly.
+6. **Learn each kitchen's accent from corrections:** every "galat, wapas" is a free label (heard → meant).
+   Add a rule when count ≥ 3 and share ≥ 70%; later fine-tune per region (LoRA) with consent.
+
+---
+
+## 17. How we cut latency: reply in about a second
+
+T_reply = T_end-of-speech + T_upload + T_speech-to-text + T_understand + T_voice. Target: p50 < 1 s, p95 < 2 s.
+
+1. **Adaptive end-of-speech:** wait τ = 0.6 s for haan / nahi, 1 s for free speech, 1.5–2 s for numbers.
+   *(Built: 1 s and 2 s.)*
+2. **Rules first, AI only when unsure:** E[T_understand] = (1 − p_rule)·T_AI ≈ 0.2 × 0.7 s ≈ 0.14 s, instead of
+   0.7 s on every turn (0.7 s measured on Groq).
+3. **Streaming speech-to-text:** stream 20 ms frames over a WebSocket while she speaks (Sarvam states < 250 ms),
+   so only the tail is left after she stops.
+4. **Pre-made voice lines:** replies are fixed templates, so voice audio is cached: E[T_voice] = (1 − h)·T_synth;
+   pre-generating the top 20 lines makes h ≈ 0.9. *(Built: cache.)*
+5. **Half-duplex:** the mic pauses while the app speaks, so it never answers itself. *(Built.)*
+
+**How we check it:** labelled clips (Hindi, Marathi, English, mixed) with fan, whistle, clangs and TV mixed in at
+20 / 10 / 5 dB SNR. We track WER = (S + D + I) / N, **intent accuracy**, **false-"yes" rate (must stay 0)**, and
+p50 / p95 latency per stage. A change ships only if intent accuracy rises and false "yes" stays 0.
+Full methods: docs/VOICE-METHODS.md in the repo.
+
+---
+
+## 18. Next sprint (beyond voice)
+
 - **Batches:** group orders by dish and delivery slot, read aloud: "Pehle 8 thali, 1 baje, Dadar wale."
 - **Voice signatures:** know whether the owner or a helper is speaking.
 - **Many kitchens:** phone-number login, each kitchen's data separate.
@@ -223,7 +265,7 @@ speech-to-text fast. A home kitchen has all three at once. Our plan:
 
 ---
 
-## 16. Team SayLess
+## 19. Team SayLess
 
 - Sohan Bhadalkar (lead) **[CHECK role line]**
 - Soumil Sinha **[CHECK role line]**
