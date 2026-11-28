@@ -50,9 +50,10 @@ Tests: `npm test` (50 tests).
 
 ## Try the core flow (2 minutes)
 
-The cook sees two screens: **Kitchen** (orders read aloud, big Yes / No / Later buttons, what to cook next)
-and **Owner** (today's numbers, owner questions, today's menu on/off, opening hours, language).
-A third tab, **Chat**, simulates the customers' WhatsApp.
+Four tabs at the bottom: **Kitchen** (language, orders read aloud, big Yes / No / Later buttons, what to cook next,
+today's forecast), **Chat** (the customers' WhatsApp, simulated), **Insights** (order pipeline, time saved, forecast
+reasoning, charts) and **Setup** (opening hours, menu rows, customer questions; also opened by the profile circle).
+The cook only needs Kitchen and Chat.
 
 1. In **Chat** (as Sharma ji), send `2 thali 1 baje`, then open **Kitchen**.
 2. Nirhast says: **"Sharma ji, 2 thali, 1 pm. Yes?"** (in Hindi: "Sharma जी, 2 थाली, दोपहर 1 बजे. हाँ?"),
@@ -148,9 +149,9 @@ the start of each listening window.
 
 ---
 
-## Analytics and forecast
+## Insights and forecast
 
-The **Analytics** tab shows today's forecast with its reasoning (same weekday over the last 4 weeks, recent weeks
+The **Insights** tab shows today's forecast with its reasoning (same weekday over the last 4 weeks, recent weeks
 counting more, this week's trend), orders per half hour, thalis per day, top dishes, customer satisfaction and
 complaint topics (from WhatsApp messages and a 1–5 rating asked after delivery), and minutes saved. Data is kept in a
 SQLite database on the server (`data/`, a Docker volume). The first start adds 5 weeks of sample history
@@ -163,7 +164,7 @@ What is simulated is listed here and in [DEMO.md](DEMO.md), and the demo tools o
 
 - **WhatsApp is simulated.** It is one module (`customerBot.js` input/output), replaceable by the
   WhatsApp Business Cloud API, which needs Meta's approval to link a kitchen's own number.
-- **"Speaking as" switch** (Owner screen, `?demo=1`) instead of voice profiles (recognising the speaker by voice is a later step).
+- **"Speaking as" switch** (Setup screen, `?demo=1`) instead of voice profiles (recognising the speaker by voice is a later step).
 - **Random-phrase owner check** for cancel, refund and price change.
 - **Data stays in this browser** (localStorage). There is no sync.
 
