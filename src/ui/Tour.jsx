@@ -1,5 +1,6 @@
 // First-visit guided tour (for judges and new users): each step highlights a real part of the screen.
 // Shown once (remembered in this browser); the "?" in the top bar replays it. Skip, Back and Esc always work.
+// The tour never blocks the app: taps outside the bubble go through, so you can try each step while it is open.
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const SEEN_KEY = 'nirhast-tour-seen-v1';
@@ -63,9 +64,16 @@ export default function Tour({ open, onClose, setTab, full = false }) {
       setRect({ top: r.top - PAD, left: r.left - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2 });
     };
     raf = requestAnimationFrame(measure);
-    const onResize = () => measure();
-    window.addEventListener('resize', onResize);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); };
+    // Re-measure (without scrolling) when the page moves, so the highlight follows the element.
+    const follow = () => {
+      const el = step.target ? document.querySelector(step.target) : null;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      setRect({ top: r.top - PAD, left: r.left - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2 });
+    };
+    window.addEventListener('resize', follow);
+    window.addEventListener('scroll', follow, { passive: true });
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', follow); window.removeEventListener('scroll', follow); };
   }, [open, i, step, setTab]);
 
   useEffect(() => { if (open) nextRef.current?.focus(); }, [open, i]);
@@ -95,7 +103,7 @@ export default function Tour({ open, onClose, setTab, full = false }) {
   }
 
   return (
-    <div className="tour" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-body">
+    <div className="tour" role="dialog" aria-modal="false" aria-labelledby="tour-title" aria-describedby="tour-body">
       {rect
         ? <div className="tour-spot" style={rect} aria-hidden="true" />
         : <div className="tour-dim" aria-hidden="true" />}

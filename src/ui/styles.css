@@ -637,7 +637,8 @@ button.forecast-card.k-plain b { font-size: 16px; line-height: 1.4; }
 /* ---- Guided tour (first visit; "?" replays it) ---- */
 .tour-help { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-2); background: #fff; color: var(--ink-2); display: grid; place-items: center; cursor: pointer; }
 .tour-help:hover { border-color: #9C8FE8; color: #5B4DA8; }
-.tour { position: fixed; inset: 0; z-index: 1000; }
+.tour { position: fixed; inset: 0; z-index: 1000; pointer-events: none; } /* clicks go through to the app; only the bubble catches them */
+.tour-bubble { pointer-events: auto; }
 .tour-dim { position: fixed; inset: 0; background: rgba(17, 12, 38, 0.62); }
 .tour-spot { position: fixed; border-radius: 18px; box-shadow: 0 0 0 9999px rgba(17, 12, 38, 0.62), 0 0 0 3px #B6AAF2; transition: top 220ms ease, left 220ms ease, width 220ms ease, height 220ms ease; pointer-events: none; }
 .tour-bubble {
