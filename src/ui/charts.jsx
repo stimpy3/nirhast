@@ -2,8 +2,8 @@
 // Every mark has a hover/tap title with its exact value; labels are written out so nothing depends on colour alone.
 import React, { useEffect, useRef, useState } from 'react';
 
-// Chart palette (Sohan, 28 Nov): Wisteria/lavender #7058B8 and Dry Sage #A2AD38. Taupe (brown) removed.
-// Taupe = 'today' lines and labels; Wisteria = highlighted bars, ring, heatmap; Sage = the 'usual day' area.
+// Chart palette (Sohan, 30 Nov): lavender #7058B8 and coral #F89880 (dark coral #D9634B for lines). Sage replaced.
+// Lavender = 'today' lines, highlighted bars, ring, heatmap; coral = the 'usual day' area and second series.
 // Soft colours on white, so every chart also writes its values out.
 const PURPLE = '#7058B8'; // no taupe/brown in charts (Sohan, 28 Nov)
 const WISTERIA = '#7058B8';
@@ -32,7 +32,7 @@ const smooth = (pts) => pts.reduce((d, [x, y], i, a) => {
   return `${d} C${cx},${py} ${cx},${y} ${x},${y}`;
 }, '');
 
-// ---- Area + line: "usual day" as a soft sage area, "today" as a lavender line, over the whole kitchen day.
+// ---- Area + line: "usual day" as a soft coral area, "today" as a lavender line, over the whole kitchen day.
 // Wider than the screen: scroll sideways (swipe / drag / trackpad); round arrows on both sides show there is more.
 // Hover (or tap) anywhere: a guide line and a box with the exact numbers for that half hour.
 const SLOT_PX = 40;
@@ -77,10 +77,10 @@ export function AreaCompare({ points, labels = ['Today', 'Usual'], unit = '', fo
         <svg className="chart ac" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={points.map((p) => `${p.label}: ${p.today} / ${p.usual}`).join(', ')}
           onMouseMove={pick} onMouseLeave={() => setHover(null)} onTouchStart={pick}>
           <defs>
-            <linearGradient id="ac-grey" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#A2AD38" stopOpacity="0.6" /><stop offset="1" stopColor="#A2AD38" stopOpacity="0.05" /></linearGradient>
+            <linearGradient id="ac-grey" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#F89880" stopOpacity="0.6" /><stop offset="1" stopColor="#F89880" stopOpacity="0.05" /></linearGradient>
           </defs>
           <path d={`${smooth(usual)} L${x(points.length - 1)},${base} L${x(0)},${base} Z`} fill="url(#ac-grey)" />
-          <path d={smooth(usual)} fill="none" stroke="#76821F" strokeWidth="1.5" strokeDasharray="4 3" />
+          <path d={smooth(usual)} fill="none" stroke="#D9634B" strokeWidth="1.5" strokeDasharray="4 3" />
           <path d={smooth(today)} fill="none" stroke={WISTERIA} strokeWidth="2.5" strokeLinecap="round" />
           {points.map((p, i) => (
             <g key={i}>
@@ -91,7 +91,7 @@ export function AreaCompare({ points, labels = ['Today', 'Usual'], unit = '', fo
           {h && (
             <g pointerEvents="none">
               <line x1={x(hover)} x2={x(hover)} y1={top} y2={base} stroke="#B5A6DD" strokeWidth="1" />
-              <circle cx={x(hover)} cy={y(h.usual)} r="3.5" fill="#76821F" />
+              <circle cx={x(hover)} cy={y(h.usual)} r="3.5" fill="#D9634B" />
               <circle cx={x(hover)} cy={y(h.today)} r="4.5" fill={WISTERIA} stroke="#fff" strokeWidth="1.5" />
               <g transform={`translate(${bx}, 2)`}>
                 <rect width={boxW} height="44" rx="8" fill="#2B2340" opacity="0.92" />
@@ -144,7 +144,7 @@ export function Heatmap({ days, weekdayNames, unit = '' }) {
 }
 
 // ---- Donut: each dish's share ----
-const SHADES = ['#7058B8', '#A2AD38', '#AE9DDB', '#CCD47A', '#4B3F99', '#E3DCF5']; // lavender and sage
+const SHADES = ['#7058B8', '#F89880', '#AE9DDB', '#FBC3B6', '#4B3F99', '#E3DCF5']; // lavender and coral
 export function Donut({ slices, centerLabel }) {
   const total = slices.reduce((s, x) => s + x.value, 0) || 1;
   const R = 52; const C = 2 * Math.PI * R;
@@ -183,7 +183,7 @@ export function Gauge({ pct, label }) {
   const v = pct ?? 0;
   return (
     <svg className="gauge" viewBox="0 0 120 120" role="img" aria-label={`${label}: ${pct ?? '—'}%`}>
-      <circle cx="60" cy="60" r={R} fill="none" stroke="#D8DE95" strokeWidth="12" />
+      <circle cx="60" cy="60" r={R} fill="none" stroke="#FCD9D1" strokeWidth="12" />
       <circle cx="60" cy="60" r={R} fill="none" stroke={WISTERIA} strokeWidth="12" strokeLinecap="round"
         strokeDasharray={`${(v / 100) * C} ${C}`} transform="rotate(-90 60 60)" />
       <text x="60" y="68" textAnchor="middle" className="gauge-num">{pct ?? '—'}{pct !== null && pct !== undefined ? '%' : ''}</text>

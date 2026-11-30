@@ -224,7 +224,7 @@ h1, h2, h3, p { margin: 0; }
 /* ---------- chat: familiar WhatsApp-style chat layout (no WhatsApp logo, name or wallpaper art) ---------- */
 .screen.chat-screen { padding: 0 0 96px; gap: 0; }
 .wa { display: flex; flex-direction: column; height: calc(100dvh - 64px - 88px); min-height: 520px; }
-.wa-demo { display: flex; align-items: center; justify-content: center; gap: 6px; background: #FFF3C4; color: #54420A; font-size: 12px; font-weight: 700; padding: 6px 12px; }
+.wa-demo { display: flex; align-items: center; justify-content: center; gap: 6px; background: #FDE6E1; color: #7A2E1F; font-size: 12px; font-weight: 700; padding: 6px 12px; }
 .wa-head { display: flex; align-items: center; gap: 10px; background: #008069; color: #fff; padding: 8px 12px; min-height: 60px; }
 .wa-avatar { width: 40px; height: 40px; border-radius: 50%; background: #DFE5E7; color: #54656F; display: grid; place-items: center; font-weight: 800; font-size: 17px; flex-shrink: 0; }
 .wa-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -330,7 +330,7 @@ button.card.next-box span:not(.tag) { font-size: 13px; color: var(--muted); }
 .lang-opt svg { top: 5px; right: 5px; width: 15px; height: 15px; }
 
 /* Kitchen: what voice saved today, under the numbers */
-.saved-strip { margin-top: 12px; padding: 12px 14px; border-radius: var(--r-inner); background: #D3DB7A; color: #2B3310; }
+.saved-strip { margin-top: 12px; padding: 12px 14px; border-radius: var(--r-inner); background: #F89880; color: #2B1712; }
 .saved-main { display: flex; align-items: baseline; gap: 8px; }
 .saved-main b { font-size: 20px; font-weight: 800; }
 .saved-main span { font-size: 14px; font-weight: 600; }
@@ -413,7 +413,7 @@ button.card.forecast-card b { font-size: 16px; line-height: 1.4; }
 .sb-col.hl .sb-bar { background: linear-gradient(180deg, #7058B8 0%, #9F8BD3 55%, rgba(236, 232, 246, 0.45) 100%); }
 .sb-col.hl .sb-val { background: #4B3F99; color: #fff; padding: 2px 8px; border-radius: 6px; }
 .sb-col.hl .sb-label { color: var(--ink); font-weight: 800; }
-.legend i.dashed { background: #A2AD38; }
+.legend i.dashed { background: #F89880; }
 .heatmap { display: flex; flex-direction: column; gap: 6px; }
 .hm-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .hm-head span { font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; }
@@ -443,7 +443,7 @@ button.card.forecast-card b { font-size: 16px; line-height: 1.4; }
 .sat-num span { font-size: 12px; color: var(--muted); }
 .spark { width: 100%; height: auto; display: block; }
 .chart .tip { font-size: 10px; font-weight: 700; fill: #fff; font-family: var(--font); }
-.chart .tip.dim { fill: #DDE39B; font-weight: 600; }
+.chart .tip.dim { fill: #FCD9D1; font-weight: 600; }
 .chart { touch-action: pan-y; cursor: crosshair; }
 
 /* What was heard, live, right under the waveform */
@@ -521,9 +521,9 @@ button.card.next-box:active .cta-arrow { transform: scale(0.92); }
 .pl-bar span { height: 4px; border-radius: 4px; background: #E7E4EE; }
 .pl-bar span.on { background: #7058B8; }
 .saved-strip.v2 { position: relative; margin-top: 0; padding: 14px; }
-.saved-bolt { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%; background: rgba(43, 51, 16, 0.12); display: grid; place-items: center; color: #2B3310; }
+.saved-bolt { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%; background: rgba(43, 23, 18, 0.12); display: grid; place-items: center; color: #2B1712; }
 .saved-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.saved-chips span { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 9999px; background: rgba(255, 255, 255, 0.55); font-size: 12px; color: #2B3310; }
+.saved-chips span { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 9999px; background: rgba(255, 255, 255, 0.55); font-size: 12px; color: #2B1712; }
 .saved-chips b { font-weight: 800; }
 
 /* ---- Today's menu without a card: sits on the page, rows split by thin lines ---- */
