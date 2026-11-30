@@ -6,12 +6,13 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 
 const SEEN_KEY = 'nirhast-tour-seen-v1';
 
-// tab: which screen to show; target: CSS selector to highlight (null = centred card, no highlight).
+// tab: which screen to show; target: CSS selector to highlight (null = centred card, no highlight);
+// place: 'top' keeps the bubble at the top of the screen (for steps where you use the page underneath).
 export const TOUR_STEPS = [
   { tab: 'kitchen', target: null },
   { tab: 'kitchen', target: '.lang-cards' },
   { tab: 'kitchen', target: '.start-hero .cta-primary, .mic-card' },
-  { tab: 'chat', target: '.wa-chips' },
+  { tab: 'chat', target: '.wa', place: 'top' }, // whole chat lit, bubble at the top: you can type and read replies
   { tab: 'kitchen', target: '.tabbar .tab:nth-child(1)' },
   { tab: 'kitchen', target: '.next-box' },
   { tab: 'kitchen', target: '.bell' },
@@ -26,7 +27,7 @@ const TEXT = {
     ['Welcome to Nirhast', 'A hands-free kitchen assistant: customers order on WhatsApp, the cook answers by voice while she cooks. This 1-minute tour shows how to try it.'],
     ['Pick a language', 'The app speaks and listens in English, Hindi or Marathi. Customers can still write in any of them.'],
     ['Start the kitchen', 'Press Start kitchen and allow the microphone (Chrome or Edge). From then on the cook never needs to touch the phone.'],
-    ['Be the customer', 'This tab only simulates a customer’s normal WhatsApp, so you can try Nirhast here. Real customers just message the kitchen from their own WhatsApp. Tap "2 thali 1 baje" (or type your own order, or ask "menu dikhaiye").'],
+    ['Be the customer', 'This tab only simulates a customer’s normal WhatsApp; real customers use their own. "Hi", menu and price questions get an automatic reply, with no cook involved. Only complete orders and questions that need her are read out. Tap "2 thali 1 baje" or "menu dikhaiye".'],
     ['Answer by voice', 'Back on Kitchen, Nirhast reads the order aloud: "Sharma ji, 2 thali, 1 pm. Yes?" Say "haan", or "2 nahi, 3" to change it, or tap Yes. The customer gets "Order confirmed" only after it is saved.'],
     ['What to cook first', 'Say "ab kya banaun?" and it tells you what to cook next. Say "abhi mat bolo" for quiet mode.'],
     ['Needs you', 'Anything you did not answer waits here, with how long it has waited. Every 10 minutes Nirhast reminds you once, at a calm moment.'],
@@ -38,7 +39,7 @@ const TEXT = {
     ['निरहस्त में स्वागत है', 'बिना हाथ लगाए चलने वाला किचन सहायक: ग्राहक WhatsApp पर ऑर्डर करते हैं, खाना बनाते हुए आप आवाज़ से जवाब देती हैं। यह 1 मिनट का टूर दिखाएगा कि इसे कैसे आज़माएँ।'],
     ['भाषा चुनिए', 'ऐप अंग्रेज़ी, हिंदी या मराठी में बोलता और सुनता है। ग्राहक इनमें से किसी भी भाषा में लिख सकते हैं।'],
     ['किचन शुरू कीजिए', 'किचन शुरू करने का बटन दबाइए और माइक की अनुमति दीजिए (Chrome या Edge)। इसके बाद फ़ोन छूने की ज़रूरत नहीं।'],
-    ['ग्राहक बनिए', 'यह टैब सिर्फ़ ग्राहक के आम WhatsApp की नक़ल है, ताकि आप यहाँ आज़मा सकें। असली ग्राहक अपने WhatsApp से ही किचन को मैसेज करते हैं। "2 thali 1 baje" दबाइए (या अपना ऑर्डर लिखिए, या "menu dikhaiye" पूछिए)।'],
+    ['ग्राहक बनिए', 'यह टैब सिर्फ़ ग्राहक के आम WhatsApp की नक़ल है; असली ग्राहक अपना WhatsApp इस्तेमाल करते हैं। "Hi", मेनू और दाम के सवालों का जवाब अपने-आप जाता है, आपको कुछ नहीं करना। सिर्फ़ पूरे ऑर्डर और ज़रूरी सवाल ही पढ़कर सुनाए जाते हैं। "2 thali 1 baje" या "menu dikhaiye" दबाइए।'],
     ['आवाज़ से जवाब दीजिए', 'किचन पर निरहस्त ऑर्डर पढ़कर सुनाता है: "शर्मा जी, 2 थाली, 1 बजे। हाँ?" "हाँ" कहिए, बदलने के लिए "2 नहीं, 3" कहिए, या हाँ बटन दबाइए। ग्राहक को "ऑर्डर पक्का" तभी जाता है जब ऑर्डर सेव हो जाए।'],
     ['पहले क्या बनाएँ', '"अब क्या बनाऊँ?" कहिए, वह बताएगा पहले क्या बनाना है। शांत रखने के लिए "अभी मत बोलो" कहिए।'],
     ['आपका इंतज़ार', 'जिसका जवाब आपने नहीं दिया, वह यहाँ रहता है, साथ में कितनी देर से इंतज़ार है। हर 10 मिनट में निरहस्त शांत समय पर एक बार याद दिलाता है।'],
@@ -50,7 +51,7 @@ const TEXT = {
     ['निरहस्तमध्ये स्वागत आहे', 'हात न लावता चालणारा किचन सहाय्यक: ग्राहक WhatsApp वर ऑर्डर देतात, स्वयंपाक करताना तुम्ही आवाजाने उत्तर देता. हा 1 मिनिटाचा टूर कसं वापरायचं ते दाखवेल.'],
     ['भाषा निवडा', 'ॲप इंग्रजी, हिंदी किंवा मराठीत बोलतं आणि ऐकतं. ग्राहक यापैकी कोणत्याही भाषेत लिहू शकतात.'],
     ['किचन सुरू करा', 'किचन सुरू करण्याचं बटण दाबा आणि माइकची परवानगी द्या (Chrome किंवा Edge). त्यानंतर फोनला हात लावायची गरज नाही.'],
-    ['ग्राहक बना', 'हा टॅब फक्त ग्राहकाच्या नेहमीच्या WhatsApp ची नक्कल आहे, म्हणजे तुम्ही इथे वापरून पाहू शकता. खरे ग्राहक आपल्या WhatsApp वरूनच किचनला मेसेज करतात. "2 thali 1 baje" दाबा (किंवा स्वतःची ऑर्डर लिहा, किंवा "menu dikhaiye" विचारा).'],
+    ['ग्राहक बना', 'हा टॅब फक्त ग्राहकाच्या नेहमीच्या WhatsApp ची नक्कल आहे; खरे ग्राहक आपलं WhatsApp वापरतात. "Hi", मेनू आणि किमतीच्या प्रश्नांना आपोआप उत्तर जातं, तुम्हाला काही करावं लागत नाही. फक्त पूर्ण ऑर्डर आणि महत्त्वाचे प्रश्नच वाचून दाखवले जातात. "2 thali 1 baje" किंवा "menu dikhaiye" दाबा.'],
     ['आवाजाने उत्तर द्या', 'किचनवर निरहस्त ऑर्डर वाचून दाखवतं: "शर्मा जी, 2 थाळी, 1 वाजता. हो?" "हो" म्हणा, बदलायला "2 नाही, 3" म्हणा, किंवा हो बटण दाबा. ऑर्डर सेव्ह झाल्यावरच ग्राहकाला "ऑर्डर पक्की" जातं.'],
     ['आधी काय बनवायचं', '"आता काय बनवू?" म्हणा, ते पुढे काय बनवायचं ते सांगेल. शांत ठेवायला "आत्ता बोलू नका" म्हणा.'],
     ['तुमची वाट', 'ज्याचं उत्तर तुम्ही दिलं नाही ते इथे राहतं, किती वेळ वाट पाहतंय तेही. दर 10 मिनिटांनी निरहस्त शांत वेळी एकदा आठवण करून देतं.'],
@@ -68,9 +69,9 @@ const FULL_LAST = {
 };
 
 const LABELS = {
-  en: { of: 'of', skip: 'Skip tour', restart: 'Start over', back: 'Back', next: 'Next', first: 'Show me', done: 'Got it' },
-  hi: { of: '/', skip: 'टूर छोड़ें', restart: 'फिर से शुरू', back: 'पीछे', next: 'आगे', first: 'दिखाइए', done: 'समझ गई' },
-  mr: { of: '/', skip: 'टूर वगळा', restart: 'पुन्हा सुरू', back: 'मागे', next: 'पुढे', first: 'दाखवा', done: 'समजलं' },
+  en: { hide: 'Hide', resume: 'Continue', tour: 'Tour', of: 'of', skip: 'Skip tour', restart: 'Start over', back: 'Back', next: 'Next', first: 'Show me', done: 'Got it' },
+  hi: { hide: 'छिपाएँ', resume: 'जारी रखें', tour: 'टूर', of: '/', skip: 'टूर छोड़ें', restart: 'फिर से शुरू', back: 'पीछे', next: 'आगे', first: 'दिखाइए', done: 'समझ गई' },
+  mr: { hide: 'लपवा', resume: 'पुढे चला', tour: 'टूर', of: '/', skip: 'टूर वगळा', restart: 'पुन्हा सुरू', back: 'मागे', next: 'पुढे', first: 'दाखवा', done: 'समजलं' },
 };
 
 export function tourSeen() {
@@ -85,6 +86,7 @@ const PAD = 8; // space around the highlighted element
 export default function Tour({ open, onClose, setTab, full = false, lang = 'en' }) {
   const [i, setI] = useState(0);
   const [rect, setRect] = useState(null);
+  const [mini, setMini] = useState(false); // tour shrunk to a pill so the page underneath is fully visible
   const nextRef = useRef(null);
   const step = TOUR_STEPS[i];
   const last = i === TOUR_STEPS.length - 1;
@@ -94,6 +96,7 @@ export default function Tour({ open, onClose, setTab, full = false, lang = 'en' 
   // Skip keeps you where you are and remembers the step: "?" continues from there (or "Start over").
   const close = useCallback(() => { markSeen(); onClose(); }, [onClose]);
   const finish = useCallback(() => { markSeen(); setI(0); onClose(); }, [onClose]);
+  useEffect(() => { setMini(false); }, [i, open]);
 
   // Switch to the step's screen, then find and measure the element to highlight.
   useLayoutEffect(() => {
@@ -104,7 +107,7 @@ export default function Tour({ open, onClose, setTab, full = false, lang = 'en' 
       const el = step.target ? document.querySelector(step.target) : null;
       if (step.target && !el && tries++ < 20) { raf = requestAnimationFrame(measure); return; }
       if (!el) { setRect(null); return; }
-      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+      if (step.place !== 'top') el.scrollIntoView({ block: 'center', behavior: 'instant' });
       const r = el.getBoundingClientRect();
       setRect({ top: r.top - PAD, left: r.left - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2 });
     };
@@ -136,10 +139,20 @@ export default function Tour({ open, onClose, setTab, full = false, lang = 'en' 
 
   if (!open) return null;
 
+  if (mini) {
+    return (
+      <button className="tour-pill" onClick={() => setMini(false)}>
+        {L.tour} {i + 1} {L.of} {TOUR_STEPS.length} · {L.resume}
+      </button>
+    );
+  }
+
   // Put the bubble below the highlight if there is room, otherwise above; centred when nothing is highlighted.
   const vh = window.innerHeight;
   let bubbleStyle;
-  if (rect) {
+  if (step.place === 'top') {
+    bubbleStyle = { top: 64 };
+  } else if (rect) {
     const below = rect.top + rect.height + 12;
     const placeBelow = below + 220 < vh;
     bubbleStyle = placeBelow ? { top: below } : { bottom: vh - rect.top + 12 };
@@ -152,10 +165,11 @@ export default function Tour({ open, onClose, setTab, full = false, lang = 'en' 
       {rect
         ? <div className="tour-spot" style={rect} aria-hidden="true" />
         : <div className="tour-dim" aria-hidden="true" />}
-      <div className="tour-bubble" style={bubbleStyle}>
+      <div className={`tour-bubble ${step.place === 'top' ? 'compact' : ''}`} style={bubbleStyle}>
         <div className="tour-top">
           <span className="tour-count">{i + 1} {L.of} {TOUR_STEPS.length}</span>
           <span className="tour-top-actions">
+            {step.place === 'top' && <button className="tour-skip" onClick={() => setMini(true)}>{L.hide}</button>}
             {i > 0 && <button className="tour-skip" onClick={() => setI(0)}>{L.restart}</button>}
             {!last && <button className="tour-skip" onClick={close}>{L.skip}</button>}
           </span>
