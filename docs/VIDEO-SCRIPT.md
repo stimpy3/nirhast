@@ -5,6 +5,7 @@ the differentiators get the time. Every scene shows the product working, not sli
 
 ## Before you record (10 minutes)
 - Chrome on the laptop, `http://localhost:8080`, keys in `.env` (Groq + Sarvam; WhatsApp if the branch is merged).
+- A guided tour opens on first visit: press **Skip tour** before recording (or show its first step for 2 seconds).
 - **Reset the demo** (`?demo=1` → Demo tools → Reset), then reload without `?demo=1` so no demo tools show.
 - Phone: WhatsApp open on the chat with the kitchen number. If using Twilio, send `join although-theory` again first
   (it lasts 72 hours).

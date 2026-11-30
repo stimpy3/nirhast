@@ -4,6 +4,7 @@ import { makeT } from './uiText.js';
 import { LANGS, itemsText, timeLabel } from '../core/i18n.js';
 import { savedToday } from '../core/metrics.js';
 import AnalyticsScreen from './Analytics.jsx';
+import Tour, { tourSeen } from './Tour.jsx';
 import Orb from './vendor/reactbits/Orb.jsx';
 import {
   MicIcon, MicOffIcon, StopIcon, ClockIcon, HomeIcon, ChatIcon, StoreIcon, SlidersIcon, UtensilsIcon,
@@ -38,6 +39,7 @@ export default function App() {
   const goBack = () => setTabRaw(() => prevTabs.current.pop() || 'kitchen');
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
+  const [tourOpen, setTourOpen] = useState(() => !tourSeen()); // first visit: guided tour
 
   return (
     <div className="app">
@@ -45,9 +47,12 @@ export default function App() {
         {tab !== 'kitchen'
           ? <button className="top-back" onClick={goBack} aria-label={t('back')}><ChevronLeftIcon size={22} /><span>{t(TABS.find(([id]) => id === tab)[1])}</span></button>
           : <div className="brand"><img className="logo-mark" src="./logo-lavender.png" alt="" width="26" height="26" /><span className="brand-name">Nirhast</span></div>}
-        <button className={`avatar ${tab === 'owner' ? 'on' : ''}`} onClick={() => setTab('owner')} aria-label={t('tabOwner')}>
-          <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="16" r="8.5" /><path d="M0 46c1-11 9-17 20-17s19 6 20 17z" /></svg>
-        </button>
+        <div className="top-right">
+          <button className="tour-help" onClick={() => setTourOpen(true)} aria-label="Show the guided tour"><QuestionIcon size={20} /></button>
+          <button className={`avatar ${tab === 'owner' ? 'on' : ''}`} onClick={() => setTab('owner')} aria-label={t('tabOwner')}>
+            <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="16" r="8.5" /><path d="M0 46c1-11 9-17 20-17s19 6 20 17z" /></svg>
+          </button>
+        </div>
       </header>
 
       <main>
@@ -64,6 +69,7 @@ export default function App() {
           </button>
         ))}
       </nav>
+      <Tour open={tourOpen} onClose={() => setTourOpen(false)} setTab={setTabRaw} full={Boolean(n.config.groq || n.config.sarvam)} />
     </div>
   );
 }
