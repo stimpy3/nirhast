@@ -293,10 +293,9 @@ function KitchenScreen({ n, t, goAnalytics }) {
             ? <button className="round-btn" onClick={n.micListen} aria-label={t('listenAria')}><MicIcon size={22} /></button>
             : <button className="round-btn" onClick={n.micStop} aria-label={t('stopAria')}><PauseIcon size={22} /></button>}
         </div>
-        {(quiet || state.ordersPaused) && (
+        {quiet && (
           <div className="chips" style={{ padding: '0 16px 14px' }}>
-            {quiet && <span className="tag wait">{t('quietTag', { m: quietMin })}</span>}
-            {state.ordersPaused && <span className="tag red">{t('ordersStopped')}</span>}
+            <span className="tag wait">{t('quietTag', { m: quietMin })}</span>
           </div>
         )}
       </section>

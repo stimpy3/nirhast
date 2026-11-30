@@ -209,12 +209,6 @@ export function handleCustomerMessage(prev, customerId, rawText, now, sorted = n
     return finish({ state, effects: [] });
   }
 
-  // 2. Orders paused near closing
-  if (state.ordersPaused && looksLikeOrder) {
-    reply(say('cClosed'));
-    return finish({ state, effects: [] });
-  }
-
   // 2b. Ordering a dish that is not available today (switched off or sold out)
   const offItems = items.filter((i) => !available(state, state.menu.find((m) => m.id === i.itemId)));
   if (!draft && offItems.length) {

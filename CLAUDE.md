@@ -22,7 +22,7 @@ Everything must stay public and working until 2 Dec. Results 2 Dec; finale 13 De
   haan / nahi / "2 nahi, 3" → saved → customer gets "Order confirmed".
 - **Also done:** error ladder (Phir boliye → Haan ya nahi boliye → buttons), undo within 15 s, quiet mode,
   "Ab kya banaun?" ranking, prep count, delivery updates, owner-only cancel with a phrase check,
-  owner question queue, duplicates, changes after confirmation, closing warning.
+  owner question queue, duplicates, changes after confirmation. The closing-time question was removed (Sohan, 30 Nov).
 - **Keys (all optional, in `.env`, never committed; template `.env.example`):** `WISPR_API_KEY`, `GROQ_API_KEY`, `SARVAM_API_KEY`.
   Never read `.env` (Sohan's rule). The server prints which services are on at start.
 - **Speech in:** Wispr Flow if its key is set (not yet tested; API access needs approval), else Groq Whisper if

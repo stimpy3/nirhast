@@ -44,7 +44,7 @@ npm run build
 npm start            # http://localhost:8080
 ```
 
-Tests: `npm test` (95 tests).
+Tests: `npm test` (94 tests).
 
 ---
 
@@ -92,7 +92,7 @@ More to try:
 | Helper: `Sharma ka order cancel karo` | "Only the owner can do this." The owner must repeat a random phrase shown on screen |
 | Big order (Gupta ji usually orders 1): `10 thali 1 baje` | Extra check: "10 thalis? Really?" |
 
-Snoozes, quiet mode, late alerts and the closing warning run on the real clock, so you have to wait to see them.
+Snoozes, quiet mode and late alerts run on the real clock, so you have to wait to see them.
 
 ---
 
@@ -199,7 +199,7 @@ src/speech/               audio recorder + WAV encoder, browser recognition, Sar
 src/ui/                   React screens (start, kitchen, customer chat, owner); uiText.js = screen text
 server/index.js           serves the app; calls Wispr Flow, Groq and Sarvam only if their keys are set
 server/ai.js              the sorting prompt and the Groq / Sarvam calls
-tests/                    95 tests, including every "done when" check from our build prompt
+tests/                    94 tests, including every "done when" check from our build prompt
 ```
 
 ## Tests
@@ -215,7 +215,7 @@ tests/                    95 tests, including every "done when" check from our b
 - A helper cannot cancel.
 
 It also covers corrections, snooze, undo, ranking, prep count, duplicates, changes after
-confirmation, the closing warning, the WAV format, every translation key in all three languages,
+confirmation, the WAV format, every translation key in all three languages,
 and AI labels going through the same rules (including "low confidence is never a yes").
 
 ## License

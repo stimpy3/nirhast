@@ -231,15 +231,6 @@ describe('voice flow details', () => {
     expect(says(r.effects)).toEqual(['Saved.', 'Patil ji, 3 thali, 2 pm. Yes?']);
   });
 
-  it('closing warning 30 minutes before close can pause new orders', () => {
-    const late = new Date(2026, 10, 27, 21, 5).getTime();
-    let r = tick(createInitialState(), late);
-    expect(says(r.effects)).toEqual(['0 orders left. Stop new orders?']);
-    r = cookSays(r.state, 'haan', late + 1000);
-    expect(r.state.ordersPaused).toBe(true);
-    r = customerSends(r.state, 'c1', '2 thali 9 baje', late + 2000);
-    expect(replies(r.effects)[0]).toMatch(/orders are closed/);
-  });
 });
 
 describe('customer messages', () => {

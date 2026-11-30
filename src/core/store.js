@@ -18,8 +18,6 @@ export function createInitialState(lang = 'en') {
     snoozed: {},
     dialog: null,
     quietUntil: null,
-    ordersPaused: false,
-    closingWarned: false,
     lastAction: null,
     lastHeard: null,
     speakingAs: 'owner',
@@ -65,7 +63,7 @@ export function toggleToday(prev, itemId) {
 export function setHours(prev, which, hhmm) {
   const [h, m] = String(hhmm).split(':').map((x) => parseInt(x, 10));
   if (!Number.isInteger(h) || h < 0 || h > 23 || !Number.isInteger(m)) return prev;
-  return { ...prev, hours: { ...prev.hours, [which]: { hour: h, minute: m } }, closingWarned: false };
+  return { ...prev, hours: { ...prev.hours, [which]: { hour: h, minute: m } } };
 }
 export { TIMING } from './kitchen.js';
 export { updateItem, addItem, removeItem } from './menu.js';

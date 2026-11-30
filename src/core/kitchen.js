@@ -12,7 +12,6 @@ export const TIMING = {
   undoWindowMs: 15000,
   snoozeMs: 5 * 60 * 1000,
   lateAlertMs: 10 * 60 * 1000,
-  closingWarnMs: 30 * 60 * 1000,
   defaultQuietMin: 10,
   remindEveryMs: 10 * 60 * 1000,
   silentHoldMs: 2 * 60 * 1000, // cook ignored a question twice: she is busy, stay quiet this long // "Needs you": remind about unanswered items every 10 minutes
@@ -42,11 +41,6 @@ function promisedMs(order, now) {
   if (!order.promised) return Infinity;
   const d = new Date(now);
   d.setHours(order.promised.hour, order.promised.minute || 0, 0, 0);
-  return d.getTime();
-}
-function closeMs(state, now) {
-  const d = new Date(now);
-  d.setHours(state.hours.close.hour, state.hours.close.minute || 0, 0, 0);
   return d.getTime();
 }
 function mainQty(order) {
@@ -125,13 +119,6 @@ function startNext(k, now) {
   }
 }
 
-// An order matters more than the closing question: set that question aside, it is asked again afterwards.
-function setAsideClosing(k) {
-  if (k.state.dialog?.kind !== 'closing') return;
-  k.state.dialog = null;
-  k.state.closingWarned = false;
-}
-
 // ---------- ladder ----------
 function unclear(k, now) {
   const d = k.state.dialog;
@@ -201,7 +188,6 @@ export function onOrderReady(prev, orderId, now) {
   k.log(`New order ${orderId}`);
   const o = orderById(k.state, orderId);
   if (o) o.arrivedAt = now;
-  setAsideClosing(k);
   startNext(k, now);
   return k.done();
 }
@@ -223,7 +209,6 @@ export function onOrderChange(prev, orderId, newQty, newTime, now) {
   o.changed = true;
   k.log(`Change requested for ${orderId}`);
   o.arrivedAt = now; // changed: she has not heard this version
-  setAsideClosing(k);
   startNext(k, now);
   return k.done();
 }
@@ -404,15 +389,6 @@ export function onHeard(prev, rawText, now, ruleText = null, extra = {}) {
     return k.done();
   }
 
-  if (d.kind === 'closing') {
-    s.dialog = null;
-    if (r.kind === 'yes') { s.ordersPaused = true; k.say(k.t('ordersPaused'), { kind: 'saved' }); k.log('Orders paused for the day'); }
-    else if (r.kind === 'no') { k.say(k.t('keepOpen')); }
-    else { s.dialog = d; unclear(k, now); return k.done(); }
-    startNext(k, now);
-    return k.done();
-  }
-
   if (d.kind === 'menu') {
     s.dialog = null;
     if (r.kind === 'yes') {
@@ -574,7 +550,7 @@ function parseMenuCommand(state, text) {
   return { dishes: dishes.map((w) => w.charAt(0).toUpperCase() + w.slice(1)), price };
 }
 
-// Timers: quiet mode ending, snoozes, late alerts, closing warning.
+// Timers: quiet mode ending, snoozes, late alerts.
 export function tick(prev, now) {
   const k = ctx(prev, now);
   const s = k.state;
@@ -619,14 +595,6 @@ export function tick(prev, now) {
     const waiting = s.orders.filter((o) => o.status === 'awaiting').length + s.ownerQueue.filter((q) => q.status === 'open').length;
     k.log('Quiet mode ended');
     if (waiting) k.say(k.t('newWork', { n: waiting }), { kind: 'info' });
-  }
-
-  if (!s.closingWarned && !s.ordersPaused && closeMs(s, now) - now <= TIMING.closingWarnMs && closeMs(s, now) > now && !s.dialog && !s.quietUntil
-      && !(s.holdUntil && now < s.holdUntil) && !s.orders.some((o) => o.status === 'awaiting' && !(s.snoozed[o.id] > now))) {
-    s.closingWarned = true;
-    const left = s.orders.filter((o) => ['awaiting', 'pending', 'confirmed'].includes(o.status)).length;
-    askDialog(k, { kind: 'closing' }, k.t('closingAsk', { n: left }), 'yesno');
-    return k.done();
   }
 
   startNext(k, now);

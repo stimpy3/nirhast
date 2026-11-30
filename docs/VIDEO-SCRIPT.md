@@ -9,8 +9,6 @@ the differentiators get the time. Every scene shows the product working, not sli
 - **Reset the demo** (`?demo=1` → Demo tools → Reset), then reload without `?demo=1` so no demo tools show.
 - Phone: WhatsApp open on the chat with the kitchen number. If using Twilio, send `join although-theory` again first
   (it lasts 72 hours).
-- After the last reload, set closing time to **11:59 pm** in **Setup** if recording in the evening, or the closing
-  warning interrupts.
 - Quiet room, laptop mic close to you. Screen recorder at 1080p (OBS or Windows Game Bar: Win+Alt+R).
 - Record the phone with a second phone, or mirror it on screen (Windows "Phone Link").
 - **No phone?** Use the Chat tab instead of WhatsApp in every scene; it runs exactly the same rules.

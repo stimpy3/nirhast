@@ -102,7 +102,7 @@ A busy cook does not want a talking app. Nirhast is designed to interrupt as lit
 - **Routine questions never reach her:** menu, price, timings and "dal hai aaj?" are answered automatically from the menu.
 - **Other questions wait in a queue** and are read out only at calm moments, never in the middle of an order.
 - **Quiet mode:** "Abhi mat bolo" → "10 minute?" Only a late-order alert can break through.
-- **It speaks up before problems:** 10 minutes before an order is due, and 30 minutes before closing time.
+- **It speaks up before problems:** 10 minutes before an order is due.
 - **Short sentences, one question at a time**, with a soft sound before it listens.
 
 ---
@@ -143,7 +143,7 @@ Core flow, end to end: customer WhatsApp message → order completed with the cu
 - **Voice out and translation:** Sarvam (Bulbul voice, Mayura translation).
 - **Data:** SQLite on the server: orders, feedback and daily counts across days.
 - **The cook needs one screen: Kitchen**, plus Insights and Setup for the owner. The Chat tab only simulates the customer's normal WhatsApp for demos; real customers use their own WhatsApp.
-- 92 automated tests. Starts with one command (`docker compose up`) and **runs without any keys**.
+- 94 automated tests. Starts with one command (`docker compose up`) and **runs without any keys**.
 
 Honest about what is simulated: the order history behind the forecast is sample data; minutes saved is an estimate
 (60 s per message answered, 20 s per voice action); voice signatures are a demo switch.
