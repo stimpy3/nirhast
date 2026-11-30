@@ -142,7 +142,7 @@ Core flow, end to end: customer WhatsApp message → order completed with the cu
 - **Voice out and translation:** Sarvam (Bulbul voice, Mayura translation).
 - **Data:** SQLite on the server: orders, feedback and daily counts across days.
 - **Screens for the cook: just two** (Kitchen and Chat), plus Insights and Setup for the owner.
-- 85 automated tests. Starts with one command (`docker compose up`) and **runs without any keys**.
+- 78 automated tests. Starts with one command (`docker compose up`) and **runs without any keys**.
 
 Honest about what is simulated: the order history behind the forecast is sample data; minutes saved is an estimate
 (60 s per message answered, 20 s per voice action); voice signatures are a demo switch.
