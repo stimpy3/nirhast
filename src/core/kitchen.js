@@ -110,16 +110,26 @@ function startConfirm(k, order) {
 function startNext(k, now) {
   const s = k.state;
   if (s.dialog || s.quietUntil) return;
-  if (s.holdUntil && now < s.holdUntil) return; // she ignored the last one: give her a break
+  // She ignored the last one: give her a break. An order that arrives after that is still read at once.
+  const held = Boolean(s.holdUntil && now < s.holdUntil);
   const awaiting = s.orders
     .filter((o) => o.status === 'awaiting' && !(s.snoozed[o.id] && s.snoozed[o.id] > now))
+    .filter((o) => !held || o.arrivedAt > s.holdUntil - TIMING.silentHoldMs)
     .sort((a, b) => a.createdAt - b.createdAt);
   if (awaiting.length) { startConfirm(k, awaiting[0]); return; }
+  if (held) return;
   const q = s.ownerQueue.find((x) => x.status === 'open');
   if (q) {
     const c = s.customers.find((x) => x.id === q.customerId);
     askDialog(k, { kind: 'ownerQ', questionId: q.id, stage: 'answer' }, k.t('ownerQAsk', { name: c.name, q: (q.cookText || q.text).replace(/\?+$/, '') }), 'free');
   }
+}
+
+// An order matters more than the closing question: set that question aside, it is asked again afterwards.
+function setAsideClosing(k) {
+  if (k.state.dialog?.kind !== 'closing') return;
+  k.state.dialog = null;
+  k.state.closingWarned = false;
 }
 
 // ---------- ladder ----------
@@ -189,6 +199,9 @@ function setQuiet(k, minutes, now) {
 export function onOrderReady(prev, orderId, now) {
   const k = ctx(prev, now);
   k.log(`New order ${orderId}`);
+  const o = orderById(k.state, orderId);
+  if (o) o.arrivedAt = now;
+  setAsideClosing(k);
   startNext(k, now);
   return k.done();
 }
@@ -209,6 +222,8 @@ export function onOrderChange(prev, orderId, newQty, newTime, now) {
   o.status = 'awaiting';
   o.changed = true;
   k.log(`Change requested for ${orderId}`);
+  o.arrivedAt = now; // changed: she has not heard this version
+  setAsideClosing(k);
   startNext(k, now);
   return k.done();
 }
@@ -606,7 +621,8 @@ export function tick(prev, now) {
     if (waiting) k.say(k.t('newWork', { n: waiting }), { kind: 'info' });
   }
 
-  if (!s.closingWarned && !s.ordersPaused && closeMs(s, now) - now <= TIMING.closingWarnMs && closeMs(s, now) > now && !s.dialog && !s.quietUntil) {
+  if (!s.closingWarned && !s.ordersPaused && closeMs(s, now) - now <= TIMING.closingWarnMs && closeMs(s, now) > now && !s.dialog && !s.quietUntil
+      && !(s.holdUntil && now < s.holdUntil) && !s.orders.some((o) => o.status === 'awaiting' && !(s.snoozed[o.id] > now))) {
     s.closingWarned = true;
     const left = s.orders.filter((o) => ['awaiting', 'pending', 'confirmed'].includes(o.status)).length;
     askDialog(k, { kind: 'closing' }, k.t('closingAsk', { n: left }), 'yesno');
