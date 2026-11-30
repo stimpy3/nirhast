@@ -602,13 +602,15 @@ export function tick(prev, now) {
 }
 
 // ---------- "Needs you": everything waiting on the cook ----------
-// Orders left on the buttons, orders snoozed with "later", and customer questions she has not answered.
+// Orders left on the buttons, snoozed with "later" or not asked yet (quiet mode, or queued), and customer
+// questions she has not answered. The order being asked right now is not listed: it is already on screen.
 // Oldest first. `reminder` = not already being asked automatically (so the 10-minute reminder may bring it back).
 export function needsYou(state, now) {
   const items = [];
   for (const o of state.orders) {
     const snoozed = state.snoozed[o.id] && state.snoozed[o.id] > now;
-    if (o.status === 'pending' || (o.status === 'awaiting' && snoozed)) {
+    const unasked = o.status === 'awaiting' && state.dialog?.orderId !== o.id;
+    if (o.status === 'pending' || (o.status === 'awaiting' && snoozed) || unasked) {
       const c = customerOf(state, o);
       items.push({ kind: 'order', id: o.id, name: c?.name || '', since: o.createdAt || now, leftAt: o.leftAt, reminder: o.status === 'pending', order: o });
     }

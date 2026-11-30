@@ -44,7 +44,7 @@ npm run build
 npm start            # http://localhost:8080
 ```
 
-Tests: `npm test` (94 tests).
+Tests: `npm test` (96 tests).
 
 ---
 
@@ -199,7 +199,7 @@ src/speech/               audio recorder + WAV encoder, browser recognition, Sar
 src/ui/                   React screens (start, kitchen, customer chat, owner); uiText.js = screen text
 server/index.js           serves the app; calls Wispr Flow, Groq and Sarvam only if their keys are set
 server/ai.js              the sorting prompt and the Groq / Sarvam calls
-tests/                    94 tests, including every "done when" check from our build prompt
+tests/                    96 tests, including every "done when" check from our build prompt
 ```
 
 ## Tests

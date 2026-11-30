@@ -107,3 +107,19 @@ describe('"Needs you": unanswered items and timed reminders', () => {
     expect(says(tick(r.state, T0 + 40000).effects)).toEqual([]);   // and it stays quiet
   });
 });
+
+describe('"Needs you" in quiet mode', () => {
+  it('lists new orders and questions without saying anything', () => {
+    const quiet = { ...fresh(), quietUntil: T0 + min(10) };
+    let r = customerSends(quiet, 'c1', '2 thali 1 baje', T0);
+    expect(says(r.effects)).toEqual([]);
+    r = customerSends(r.state, 'c2', 'kal delivery jaldi ho sakti hai?', T0 + 1000);
+    expect(says(r.effects)).toEqual([]);
+    expect(needsYou(r.state, T0 + min(2)).map((x) => x.kind)).toEqual(['order', 'question']);
+  });
+
+  it('does not list the order that is being asked right now', () => {
+    const r = customerSends(fresh(), 'c1', '2 thali 1 baje', T0);
+    expect(needsYou(r.state, T0 + 1000)).toEqual([]);
+  });
+});
