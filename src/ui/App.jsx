@@ -4,7 +4,7 @@ import { makeT } from './uiText.js';
 import { LANGS, itemsText, timeLabel } from '../core/i18n.js';
 import { savedToday } from '../core/metrics.js';
 import AnalyticsScreen from './Analytics.jsx';
-import Tour, { tourSeen } from './Tour.jsx';
+import Tour from './Tour.jsx';
 import Orb from './vendor/reactbits/Orb.jsx';
 import {
   MicIcon, MicOffIcon, StopIcon, ClockIcon, HomeIcon, ChatIcon, StoreIcon, SlidersIcon, UtensilsIcon,
@@ -39,13 +39,13 @@ export default function App() {
   const goBack = () => setTabRaw(() => prevTabs.current.pop() || 'kitchen');
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
-  // Guided tour on first visit, but only where there are no AI keys (live link, judges' Docker).
+  // Guided tour on every open and refresh, but only where there are no AI keys (live link, judges' Docker).
   // With keys (the team's demo laptop) it never pops up by itself; the "?" button still opens it.
   const [tourOpen, setTourOpen] = useState(false);
   const [needsOpen, setNeedsOpen] = useState(false);
   const [tourScreen, setTourScreen] = useState(null); // screen of the open tour step
   const hasKeys = Boolean(n.config.groq || n.config.sarvam);
-  useEffect(() => { if (n.config.checked && !hasKeys && !tourSeen()) setTourOpen(true); }, [n.config.checked, hasKeys]);
+  useEffect(() => { if (n.config.checked && !hasKeys) setTourOpen(true); }, [n.config.checked, hasKeys]);
 
   return (
     <div className="app">

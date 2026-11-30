@@ -1,10 +1,8 @@
-// First-visit guided tour (for judges and new users): each step highlights a real part of the screen.
-// Shown once (remembered in this browser); the "?" in the top bar replays it. Skip, Back and Esc always work.
+// Guided tour (for judges and new users): each step highlights a real part of the screen.
+// Opens on every load without AI keys; the "?" in the top bar reopens it. Skip, Back and Esc always work.
 // The tour never blocks the app: taps outside the bubble go through, so you can try each step while it is open.
 // Text follows the app language (English first; Hindi and Marathi need a native-speaker check).
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-
-const SEEN_KEY = 'nirhast-tour-seen-v1';
 
 // tab: which screen to show; target: CSS selector to highlight (null = centred card, no highlight);
 // place: 'top' keeps the bubble at the top of the screen (for steps where you use the page underneath).
@@ -74,13 +72,6 @@ const LABELS = {
   mr: { hide: 'लपवा', resume: 'पुढे चला', tour: 'टूर', of: '/', skip: 'टूर वगळा', restart: 'पुन्हा सुरू', back: 'मागे', next: 'पुढे', first: 'दाखवा', done: 'समजलं' },
 };
 
-export function tourSeen() {
-  try { return localStorage.getItem(SEEN_KEY) === '1'; } catch { return false; }
-}
-function markSeen() {
-  try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* private mode: tour may show again, that's fine */ }
-}
-
 const PAD = 8; // space around the highlighted element
 const ADVANCE_MS = 1500; // chat step: time to see the reply in the chat before moving on
 const SIDE_MIN = 992; // from this window width there is room for the bubble beside the 448px app column
@@ -102,8 +93,8 @@ export default function Tour({ open, onClose, setTab, full = false, lang = 'en',
   const text = TEXT[lang] || TEXT.en;
 
   // Skip keeps you where you are and remembers the step: "?" continues from there (or "Start over").
-  const close = useCallback(() => { markSeen(); onClose(); }, [onClose]);
-  const finish = useCallback(() => { markSeen(); setI(0); onClose(); }, [onClose]);
+  const close = useCallback(() => { onClose(); }, [onClose]);
+  const finish = useCallback(() => { setI(0); onClose(); }, [onClose]);
   useEffect(() => { setMini(false); }, [i, open]);
 
   // Tell the app which screen the open tour step is on (null when closed).
