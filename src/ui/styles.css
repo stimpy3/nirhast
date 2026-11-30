@@ -661,3 +661,5 @@ button.forecast-card.k-plain b { font-size: 16px; line-height: 1.4; }
 .tour-next:focus-visible, .tour-back:focus-visible, .tour-skip:focus-visible, .tour-help:focus-visible { outline: 3px solid #9C8FE8; outline-offset: 2px; }
 @keyframes tour-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .tour-bubble { animation: none; } .tour-spot { transition: none; } }
+
+.tour-top-actions { display: inline-flex; gap: 14px; }

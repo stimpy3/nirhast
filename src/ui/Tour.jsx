@@ -46,9 +46,9 @@ export default function Tour({ open, onClose, setTab, full = false }) {
   const step = TOUR_STEPS[i];
   const last = i === TOUR_STEPS.length - 1;
 
-  const close = useCallback(() => { markSeen(); setI(0); onClose(); }, [onClose]);
-
-  useEffect(() => { if (open) setI(0); }, [open]);
+  // Skip keeps you where you are and remembers the step: "?" continues from there (or "Start over").
+  const close = useCallback(() => { markSeen(); onClose(); }, [onClose]);
+  const finish = useCallback(() => { markSeen(); setI(0); onClose(); }, [onClose]);
 
   // Switch to the step's screen, then find and measure the element to highlight.
   useLayoutEffect(() => {
@@ -110,7 +110,10 @@ export default function Tour({ open, onClose, setTab, full = false }) {
       <div className="tour-bubble" style={bubbleStyle}>
         <div className="tour-top">
           <span className="tour-count">{i + 1} of {TOUR_STEPS.length}</span>
-          {!last && <button className="tour-skip" onClick={close}>Skip tour</button>}
+          <span className="tour-top-actions">
+            {i > 0 && <button className="tour-skip" onClick={() => setI(0)}>Start over</button>}
+            {!last && <button className="tour-skip" onClick={close}>Skip tour</button>}
+          </span>
         </div>
         <h2 id="tour-title">{step.title}</h2>
         <p id="tour-body">{last && full ? FULL_LAST : step.body}</p>
@@ -119,7 +122,7 @@ export default function Tour({ open, onClose, setTab, full = false }) {
         </div>
         <div className="tour-actions">
           {i > 0 && <button className="tour-back" onClick={() => setI(i - 1)}>Back</button>}
-          <button ref={nextRef} className="tour-next" onClick={() => (last ? close() : setI(i + 1))}>
+          <button ref={nextRef} className="tour-next" onClick={() => (last ? finish() : setI(i + 1))}>
             {last ? 'Got it' : i === 0 ? 'Show me' : 'Next'}
           </button>
         </div>

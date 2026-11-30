@@ -25,6 +25,7 @@ export class BrowserRecognizer {
     this.rec.interimResults = true;
     this.active = false; this.paused = false;
     this.rec.onresult = (ev) => {
+      if (this.paused) return; // results that arrive while the app is speaking are our own voice
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
         const r = ev.results[i];
         const t = r[0].transcript.trim();
@@ -42,9 +43,19 @@ export class BrowserRecognizer {
   }
   setEndSilence() { /* the browser decides when a phrase ends */ }
   start() { this.active = true; this.paused = false; try { this.rec.start(); } catch { /* noop */ } this.onState('listening'); }
-  stop() { this.active = false; try { this.rec.abort(); } catch { /* noop */ } this.onState('off'); }
-  pause() { this.paused = true; try { this.rec.abort(); } catch { /* noop */ } this.onState('paused'); }
-  resume() { if (!this.active) return; this.paused = false; try { this.rec.start(); } catch { /* noop */ } this.onState('listening'); }
+  stop() { this.active = false; clearTimeout(this.resumeTimer); try { this.rec.abort(); } catch { /* noop */ } this.onState('off'); }
+  pause() { this.paused = true; clearTimeout(this.resumeTimer); try { this.rec.abort(); } catch { /* noop */ } this.onState('paused'); }
+  // Reopen the mic a moment after the app stops speaking, so the speaker's tail and room echo are not heard.
+  resume() {
+    if (!this.active) return;
+    clearTimeout(this.resumeTimer);
+    this.resumeTimer = setTimeout(() => {
+      if (!this.active) return;
+      this.paused = false;
+      try { this.rec.start(); } catch { /* already started */ }
+    }, 350);
+    this.onState('listening');
+  }
 }
 
 export class WisprRecognizer {

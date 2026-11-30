@@ -9,6 +9,7 @@ import { speak, stopSpeaking, ttsAvailable } from '../speech/tts.js';
 import { playSound, preloadSounds, soundCues } from '../speech/sounds.js';
 import { BrowserRecognizer, WisprRecognizer, browserSpeechAvailable } from '../speech/recognizers.js';
 import { makeT } from './uiText.js';
+import { isEcho } from '../core/echo.js';
 
 const STORAGE_KEY = 'nirhast-demo-v2';
 const AI_TIMEOUT_MS = 5000;
@@ -56,6 +57,7 @@ export function useNirhast() {
   const micOffRef = useRef(false);
   // Live mic loudness 0..1 for the waveform (read by the screen ~30 times a second; never recorded or sent).
   const levelRef = useRef(0);
+  const spokenRef = useRef([]); // the app's last spoken lines with times, for the echo guard
   const meterRef = useRef(null); // the cook pressed STOP: mic stays off until she presses LISTEN
 
   const tr = useCallback((key, p) => makeT(stateRef.current.lang)(key, p), []);
@@ -82,6 +84,7 @@ export function useNirhast() {
         sarvam: configRef.current.sarvam,
         onFallback: (m) => setNotice(`Sarvam: ${m}. Browser voice used (Demo).`),
       });
+      spokenRef.current = [...spokenRef.current, { text: item.text, at: Date.now() }].slice(-4); // for the echo guard
     }
     const expect = pendingListenRef.current;
     pendingListenRef.current = null;
@@ -188,6 +191,11 @@ export function useNirhast() {
     if (speakingRef.current) {
       if (source === 'voice') return; // half-duplex guard: ignore what the mic hears while we speak
       queueRef.current = []; stopSpeaking(); // typed input interrupts
+    }
+    // Echo guard: the mic heard the app's own line (speaker -> room -> mic), not the cook. Ignore it.
+    if (source === 'voice' && isEcho(text, spokenRef.current, Date.now())) {
+      setHeard({ text, status: 'ignored' });
+      return;
     }
     if (windowRef.current) playSound('micOff'); // the answer was heard: listening window closes
     windowRef.current = null;
