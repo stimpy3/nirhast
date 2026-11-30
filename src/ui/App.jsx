@@ -79,7 +79,7 @@ export default function App() {
         ))}
       </nav>
       {needsOpen && <NeedsPanel n={n} t={t} onClose={() => setNeedsOpen(false)} />}
-      <Tour open={tourOpen} onClose={() => setTourOpen(false)} setTab={setTabRaw} full={hasKeys} />
+      <Tour open={tourOpen} onClose={() => setTourOpen(false)} setTab={setTabRaw} full={hasKeys} lang={lang} />
     </div>
   );
 }
