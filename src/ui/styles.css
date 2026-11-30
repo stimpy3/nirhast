@@ -703,3 +703,21 @@ button.forecast-card.k-plain b { font-size: 16px; line-height: 1.4; }
 .tour-pill { position: fixed; top: 12px; left: 0; right: 0; margin-inline: auto; width: max-content; z-index: 1000;
   min-height: 40px; padding: 0 18px; border-radius: 9999px; border: none; background: #1E1F24; color: #fff;
   font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 20px rgba(17, 12, 38, 0.25); }
+
+/* ---- Answer box: Nirhast is waiting for a yes / no ---- */
+.ask-box { position: fixed; z-index: 950; top: 64px; left: 0; right: 0; margin-inline: auto; width: min(420px, calc(100vw - 24px)); box-sizing: border-box;
+  background: #F89880; color: #1E1F24; border: 3px solid #1E1F24; border-radius: 20px; padding: 12px 16px; box-shadow: 0 14px 34px rgba(17, 12, 38, 0.3); }
+.ask-box.live { animation: ask-pulse 1.4s ease-in-out infinite; }
+.ask-title { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; }
+.ask-say { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.3; }
+.ask-more, .ask-q { margin: 6px 0 0; font-size: 13.5px; line-height: 1.4; }
+.ask-q { font-weight: 700; }
+.ask-actions { display: flex; gap: 10px; margin-top: 10px; }
+.ask-actions button { flex: 1; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 9999px; border: 2px solid #1E1F24; background: #fff; color: #1E1F24; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.ask-actions button:first-child { background: #1E1F24; color: #fff; }
+.ask-actions button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@keyframes ask-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(248, 152, 128, 0.9), 0 14px 34px rgba(17, 12, 38, 0.3); } 50% { box-shadow: 0 0 0 10px rgba(248, 152, 128, 0.25), 0 14px 34px rgba(17, 12, 38, 0.3); } }
+@media (prefers-reduced-motion: reduce) { .ask-box.live { animation: none; } }
+/* Wide screens: left of the app column (the tour sits on the right), above the tour's dimming */
+@media (min-width: 992px) { .ask-box { z-index: 1001; top: 50%; transform: translateY(-50%); left: auto; right: calc(50% + 244px); margin: 0; width: min(340px, calc(50vw - 260px)); } }
+

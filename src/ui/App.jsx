@@ -43,6 +43,7 @@ export default function App() {
   // With keys (the team's demo laptop) it never pops up by itself; the "?" button still opens it.
   const [tourOpen, setTourOpen] = useState(false);
   const [needsOpen, setNeedsOpen] = useState(false);
+  const [tourScreen, setTourScreen] = useState(null); // screen of the open tour step
   const hasKeys = Boolean(n.config.groq || n.config.sarvam);
   useEffect(() => { if (n.config.checked && !hasKeys && !tourSeen()) setTourOpen(true); }, [n.config.checked, hasKeys]);
 
@@ -79,8 +80,35 @@ export default function App() {
         ))}
       </nav>
       {needsOpen && <NeedsPanel n={n} t={t} onClose={() => setNeedsOpen(false)} />}
-      <Tour open={tourOpen} onClose={() => setTourOpen(false)} setTab={setTabRaw} full={hasKeys} lang={lang} />
+      {n.started && n.state.dialog && !needsOpen && tourScreen !== 'chat' && <AnswerBox n={n} t={t} />}
+      <Tour open={tourOpen} onClose={() => setTourOpen(false)} setTab={setTabRaw} full={hasKeys} lang={lang}
+        askingOrder={n.state.dialog?.kind === 'confirm' ? n.state.dialog.orderId : null} onScreen={setTourScreen} />
     </div>
+  );
+}
+
+// Shown on every tab while Nirhast waits for an answer, so a first-time tester knows to speak.
+// Beside the app on wide screens, under the top bar on narrow ones. The buttons answer without the mic.
+function AnswerBox({ n, t }) {
+  const d = n.state.dialog;
+  const free = d.kind === 'ownerQ' && d.stage === 'answer';
+  const phrase = d.kind === 'phrase';
+  const micOn = n.mic === 'listening' || n.mic === 'speaking';
+  const title = n.mic === 'speaking' ? t('askWait') : micOn ? t('askNow') : t('askNoMic');
+  const say = phrase ? t('askPhrase') : free ? t('askFree') : t('askYesNo');
+  return (
+    <aside className={`ask-box ${n.mic === 'listening' ? 'live' : ''}`} aria-live="assertive">
+      <p className="ask-title"><MicIcon size={18} />{title}</p>
+      <p className="ask-say">{say}</p>
+      {d.kind === 'confirm' && <p className="ask-more">{t('askChange')}</p>}
+      {d.prompt && <p className="ask-q">“{d.prompt}”</p>}
+      {!free && !phrase && (
+        <div className="ask-actions">
+          <button onClick={() => (d.kind === 'confirm' && d.stage === 'confirm' ? n.press(d.orderId, 'yes') : n.handleCookText('haan', 'button'))}><CheckIcon size={18} />{t('yes')}</button>
+          <button onClick={() => (d.kind === 'confirm' ? n.press(d.orderId, 'no') : n.handleCookText('nahi', 'button'))}><XIcon size={18} />{t('no')}</button>
+        </div>
+      )}
+    </aside>
   );
 }
 

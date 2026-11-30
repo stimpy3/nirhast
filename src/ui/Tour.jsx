@@ -82,9 +82,10 @@ function markSeen() {
 }
 
 const PAD = 8; // space around the highlighted element
+const ADVANCE_MS = 1500; // chat step: time to see the reply in the chat before moving on
 const SIDE_MIN = 992; // from this window width there is room for the bubble beside the 448px app column
 
-export default function Tour({ open, onClose, setTab, full = false, lang = 'en' }) {
+export default function Tour({ open, onClose, setTab, full = false, lang = 'en', askingOrder = null, onScreen }) {
   const [i, setI] = useState(0);
   const [rect, setRect] = useState(null);
   const [mini, setMini] = useState(false); // tour shrunk to a pill so the page underneath is fully visible
@@ -104,6 +105,19 @@ export default function Tour({ open, onClose, setTab, full = false, lang = 'en' 
   const close = useCallback(() => { markSeen(); onClose(); }, [onClose]);
   const finish = useCallback(() => { markSeen(); setI(0); onClose(); }, [onClose]);
   useEffect(() => { setMini(false); }, [i, open]);
+
+  // Tell the app which screen the open tour step is on (null when closed).
+  useEffect(() => { onScreen?.(open ? step.tab : null); }, [open, step, onScreen]);
+
+  // Chat step: when an order placed here reaches the cook (Nirhast asks about it), go on to the next step.
+  // An order that was already being asked when the step opened does not count.
+  const askedBefore = useRef(null);
+  useEffect(() => { askedBefore.current = askingOrder; }, [i, open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!open || step.tab !== 'chat' || !askingOrder || askingOrder === askedBefore.current) return undefined;
+    const id = setTimeout(() => setI(i + 1), ADVANCE_MS);
+    return () => clearTimeout(id);
+  }, [open, i, step, askingOrder]);
 
   // Switch to the step's screen, then find and measure the element to highlight.
   useLayoutEffect(() => {
