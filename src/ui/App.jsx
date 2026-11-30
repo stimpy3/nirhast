@@ -39,7 +39,11 @@ export default function App() {
   const goBack = () => setTabRaw(() => prevTabs.current.pop() || 'kitchen');
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
-  const [tourOpen, setTourOpen] = useState(() => !tourSeen()); // first visit: guided tour
+  // Guided tour on first visit, but only where there are no AI keys (live link, judges' Docker).
+  // With keys (the team's demo laptop) it never pops up by itself; the "?" button still opens it.
+  const [tourOpen, setTourOpen] = useState(false);
+  const hasKeys = Boolean(n.config.groq || n.config.sarvam);
+  useEffect(() => { if (n.config.checked && !hasKeys && !tourSeen()) setTourOpen(true); }, [n.config.checked, hasKeys]);
 
   return (
     <div className="app">
@@ -69,7 +73,7 @@ export default function App() {
           </button>
         ))}
       </nav>
-      <Tour open={tourOpen} onClose={() => setTourOpen(false)} setTab={setTabRaw} full={Boolean(n.config.groq || n.config.sarvam)} />
+      <Tour open={tourOpen} onClose={() => setTourOpen(false)} setTab={setTabRaw} full={hasKeys} />
     </div>
   );
 }
