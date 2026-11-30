@@ -14,7 +14,7 @@ export const TOUR_STEPS = [
   { tab: 'kitchen', target: '.start-hero .cta-primary, .mic-card', title: 'Start the kitchen',
     body: 'Press Start kitchen and allow the microphone (Chrome or Edge). From then on the cook never needs to touch the phone.' },
   { tab: 'chat', target: '.wa-chips', title: 'Be the customer',
-    body: 'This is the customer\'s WhatsApp. Tap "2 thali 1 baje" (or type your own order, or ask "menu dikhaiye").' },
+    body: 'This tab only simulates a customer\'s normal WhatsApp, so you can try Nirhast here. Real customers just message the kitchen from their own WhatsApp. Tap "2 thali 1 baje" (or type your own order, or ask "menu dikhaiye").' },
   { tab: 'kitchen', target: '.tabbar .tab:nth-child(1)', title: 'Answer by voice',
     body: 'Back on Kitchen, Nirhast reads the order aloud: "Sharma ji, 2 thali, 1 pm. Yes?" Say "haan", or "2 nahi, 3" to change it, or tap Yes. The customer gets "Order confirmed" only after it is saved.' },
   { tab: 'kitchen', target: '.next-box', title: 'What to cook first',

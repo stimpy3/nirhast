@@ -141,7 +141,7 @@ Core flow, end to end: customer WhatsApp message → order completed with the cu
 - **Understanding:** an LLM (Groq) labels each message; fixed rules decide. Without a key, word rules alone.
 - **Voice out and translation:** Sarvam (Bulbul voice, Mayura translation).
 - **Data:** SQLite on the server: orders, feedback and daily counts across days.
-- **Screens for the cook: just two** (Kitchen and Chat), plus Insights and Setup for the owner.
+- **The cook needs one screen: Kitchen**, plus Insights and Setup for the owner. The Chat tab only simulates the customer's normal WhatsApp for demos; real customers use their own WhatsApp.
 - 78 automated tests. Starts with one command (`docker compose up`) and **runs without any keys**.
 
 Honest about what is simulated: the order history behind the forecast is sample data; minutes saved is an estimate

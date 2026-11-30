@@ -53,7 +53,8 @@ Tests: `npm test` (50 tests).
 Four tabs at the bottom: **Kitchen** (language, orders read aloud, big Yes / No / Later buttons, what to cook next,
 today's forecast), **Chat** (the customers' WhatsApp, simulated), **Insights** (order pipeline, time saved, forecast
 reasoning, charts) and **Setup** (opening hours, menu rows, customer questions; also opened by the profile circle).
-The cook only needs Kitchen and Chat.
+The cook only needs Kitchen. Chat is not part of the product: it simulates the customer's normal WhatsApp so the app can be
+tried without a phone (real customers message the kitchen from their own WhatsApp).
 
 1. In **Chat** (as Sharma ji), send `2 thali 1 baje`, then open **Kitchen**.
 2. Nirhast says: **"Sharma ji, 2 thali, 1 pm. Yes?"** (in Hindi: "Sharma जी, 2 थाली, दोपहर 1 बजे. हाँ?"),
