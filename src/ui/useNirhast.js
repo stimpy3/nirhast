@@ -10,19 +10,31 @@ import { playSound, preloadSounds, soundCues } from '../speech/sounds.js';
 import { BrowserRecognizer, WisprRecognizer, browserSpeechAvailable } from '../speech/recognizers.js';
 import { makeT } from './uiText.js';
 import { stripEcho } from '../core/echo.js';
+import { classifyReply } from '../core/text.js';
 
 const STORAGE_KEY = 'nirhast-demo-v2';
 const AI_TIMEOUT_MS = 5000;
 
+// A reload starts a fresh demo day: orders, chats, questions and counts reset, so old test orders never
+// come back. Only the owner's settings are kept: language, menu, opening hours. (Sohan, 30 Nov)
 function loadState() {
+  const fresh = createInitialState('en');
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const s = JSON.parse(raw);
-      if (s?.version === 1) return { ...s, lang: safeLang(s.lang), dialog: null, quietUntil: null };
+      if (s?.version === 1) {
+        return {
+          ...createInitialState(safeLang(s.lang)),
+          langChosen: s.langChosen,
+          menu: Array.isArray(s.menu) && s.menu.length ? s.menu : fresh.menu,
+          hours: s.hours || fresh.hours,
+          menuSetOn: s.menuSetOn,
+        };
+      }
     }
   } catch { /* storage unavailable: start fresh */ }
-  return { ...createInitialState('en'), langChosen: false };
+  return { ...fresh, langChosen: false };
 }
 function saveState(s) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch { /* ignore */ }
@@ -196,8 +208,11 @@ export function useNirhast() {
     // answer came right after it ("... 1 pm yes haan"), keep the answer. Nothing left: ignore it.
     if (source === 'voice') {
       const e = stripEcho(text, spokenRef.current, Date.now());
-      if (e.echo && !e.rest) { setHeard({ text, status: 'ignored' }); return; }
-      if (e.echo) text = e.rest;
+      // After an echo, only a clear yes / no / later counts. Stray words and numbers from the app's own
+      // voice ("2 thali" heard as "2:30") must never be taken as a change to the order.
+      const kept = e.echo && e.rest && ['yes', 'no', 'later'].includes(classifyReply(e.rest).kind);
+      if (e.echo && !kept) { setHeard({ text, status: 'ignored' }); return; }
+      if (kept) text = e.rest;
     }
     if (windowRef.current) playSound('micOff'); // the answer was heard: listening window closes
     windowRef.current = null;

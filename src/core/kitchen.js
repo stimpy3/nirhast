@@ -14,7 +14,8 @@ export const TIMING = {
   lateAlertMs: 10 * 60 * 1000,
   closingWarnMs: 30 * 60 * 1000,
   defaultQuietMin: 10,
-  remindEveryMs: 10 * 60 * 1000, // "Needs you": remind about unanswered items every 10 minutes
+  remindEveryMs: 10 * 60 * 1000,
+  silentHoldMs: 2 * 60 * 1000, // cook ignored a question twice: she is busy, stay quiet this long // "Needs you": remind about unanswered items every 10 minutes
 };
 
 const CMD = {
@@ -58,6 +59,7 @@ function ctx(prev, now) {
   const api = {
     state,
     effects,
+    now,
     say(text, opts = {}) { effects.push({ type: 'say', text, kind: opts.kind || 'info', orderId: opts.orderId }); },
     listen(expect = 'yesno') { effects.push({ type: 'listen', expect }); },
     t(key, p) { return line(state.lang, key, p); },
@@ -80,7 +82,21 @@ function confirmPrompt(state, order) {
   return line(state.lang, 'confirmAsk', { name: c.name, items: itemsText(state, order.items, state.lang), time: timeLabel(state.lang, order.promised) });
 }
 
+// Hard stop against loops: the same order may be read out at most 4 times in 2 minutes, whatever the cause
+// (e.g. the mic hearing the app's own voice as a "correction"). Then it waits in "Needs you", quietly.
+const MAX_ASKS = 4; const ASK_WINDOW_MS = 2 * 60 * 1000;
 function askDialog(k, dialog, line, expect) {
+  if (dialog.kind === 'confirm' && dialog.orderId) {
+    const log = (k.state.askLog = k.state.askLog || {});
+    const recent = (log[dialog.orderId] || []).filter((t) => k.now - t < ASK_WINDOW_MS);
+    if (recent.length >= MAX_ASKS) {
+      k.state.dialog = { ...dialog, prompt: line, attempts: 0, repeated: true };
+      k.log(`Loop guard: ${dialog.orderId} asked ${recent.length} times in 2 min`);
+      leaveOnButtons(k, k.now, true);
+      return;
+    }
+    log[dialog.orderId] = [...recent, k.now];
+  }
   k.state.dialog = { ...dialog, prompt: line, attempts: dialog.attempts || 0, repeated: false };
   k.say(line, { kind: 'question', orderId: dialog.orderId });
   k.listen(expect);
@@ -94,6 +110,7 @@ function startConfirm(k, order) {
 function startNext(k, now) {
   const s = k.state;
   if (s.dialog || s.quietUntil) return;
+  if (s.holdUntil && now < s.holdUntil) return; // she ignored the last one: give her a break
   const awaiting = s.orders
     .filter((o) => o.status === 'awaiting' && !(s.snoozed[o.id] && s.snoozed[o.id] > now))
     .sort((a, b) => a.createdAt - b.createdAt);
@@ -116,16 +133,18 @@ function unclear(k, now) {
 }
 
 // Stop asking: the order waits on screen with Yes / No buttons (and is picked up again later).
-function leaveOnButtons(k, now) {
+// silent = she said nothing at all (busy): also hold all other questions for a while.
+function leaveOnButtons(k, now, silent = false) {
   const d = k.state.dialog;
+  if (silent) k.state.holdUntil = now + TIMING.silentHoldMs;
   if (d.kind === 'confirm') {
     const o = orderById(k.state, d.orderId);
-    if (o) o.status = 'pending';
+    if (o) { o.status = 'pending'; o.leftAt = now; }
     k.say(k.t('useButtons'), { kind: 'info', orderId: d.orderId });
   } else {
     if (d.kind === 'ownerQ') { // the question waits in "Needs you" and is reminded later, not asked again now
       const q = k.state.ownerQueue.find((x) => x.id === d.questionId);
-      if (q && q.status === 'open') { q.status = 'waiting'; q.waitingSince = q.waitingSince || now; }
+      if (q && q.status === 'open') { q.status = 'waiting'; q.leftAt = now; }
     }
     k.say(k.t('askLater'));
   }
@@ -217,7 +236,7 @@ export function onNoReply(prev, now) {
   }
   // Silent twice: she is busy. Don't keep talking; leave it on screen with buttons.
   // (The "Phir boliye" ladder is only for when something unclear was heard.)
-  leaveOnButtons(k, now);
+  leaveOnButtons(k, now, true);
   return k.done();
 }
 
@@ -570,8 +589,9 @@ export function tick(prev, now) {
 
   // "Needs you": every 10 minutes, at a calm moment, remind about the oldest unanswered item, with how long it
   // has waited, and ask it again. Quiet mode and any open question come first.
-  if (!s.dialog && !s.quietUntil && now - (s.lastReminderAt || 0) >= TIMING.remindEveryMs) {
-    const item = needsYou(s, now).find((x) => x.reminder && now - x.since >= TIMING.remindEveryMs);
+  if (!s.dialog && !s.quietUntil && !(s.holdUntil && now < s.holdUntil) && now - (s.lastReminderAt || 0) >= TIMING.remindEveryMs) {
+    // 10 minutes after she last left it, not after it arrived (old items are not reminded at once)
+    const item = needsYou(s, now).find((x) => x.reminder && now - (x.leftAt || x.since) >= TIMING.remindEveryMs);
     if (item) {
       s.lastReminderAt = now;
       reopen(k, item, now);
@@ -606,13 +626,13 @@ export function needsYou(state, now) {
     const snoozed = state.snoozed[o.id] && state.snoozed[o.id] > now;
     if (o.status === 'pending' || (o.status === 'awaiting' && snoozed)) {
       const c = customerOf(state, o);
-      items.push({ kind: 'order', id: o.id, name: c?.name || '', since: o.createdAt || now, reminder: o.status === 'pending', order: o });
+      items.push({ kind: 'order', id: o.id, name: c?.name || '', since: o.createdAt || now, leftAt: o.leftAt, reminder: o.status === 'pending', order: o });
     }
   }
   for (const q of state.ownerQueue) {
     if (q.status !== 'open' && q.status !== 'waiting') continue;
     const c = state.customers.find((x) => x.id === q.customerId);
-    items.push({ kind: 'question', id: q.id, name: c?.name || '', since: q.at || now, reminder: q.status === 'waiting', question: q });
+    items.push({ kind: 'question', id: q.id, name: c?.name || '', since: q.at || now, leftAt: q.leftAt, reminder: q.status === 'waiting', question: q });
   }
   return items
     .map((x) => ({ ...x, waitMin: Math.max(0, Math.floor((now - x.since) / 60000)) }))

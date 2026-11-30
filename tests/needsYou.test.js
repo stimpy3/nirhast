@@ -73,4 +73,37 @@ describe('"Needs you": unanswered items and timed reminders', () => {
       'Sharma ji, 2 thali, 1 pm. Yes?',
     ]);
   });
+
+  it('after she ignores an order, it stays quiet for 2 minutes instead of reading the next one', () => {
+    let r = customerSends(fresh(), 'c1', '2 thali 1 baje', T0);
+    r = customerSends(r.state, 'c2', '1 thali 2 baje', T0 + 1000);   // a second order waits
+    r = noReply(r.state, T0 + 6000);
+    r = noReply(r.state, T0 + 12000);                                  // silent twice
+    expect(says(r.effects)).toEqual(['Okay, I have kept it in Needs you.']);
+    expect(r.state.dialog).toBe(null);
+    expect(says(tick(r.state, T0 + min(1)).effects)).toEqual([]);      // still quiet
+    expect(says(tick(r.state, T0 + min(3)).effects)[0]).toMatch(/Gupta ji/); // then the next order
+  });
+
+  it('an old order is not reminded the moment it is left: 10 minutes after she ignored it', () => {
+    let r = customerSends(fresh(), 'c1', '2 thali 1 baje', T0);
+    r = noReply(r.state, T0 + min(30));
+    r = noReply(r.state, T0 + min(30) + 6000);                       // left at ~30 min
+    expect(says(tick(r.state, T0 + min(33)).effects)).toEqual([]);
+    expect(says(tick(r.state, T0 + min(41)).effects)[0]).toMatch(/waiting 41 minutes/);
+  });
+
+  it('loop guard: the same order is read out at most 4 times in 2 minutes, then it goes quiet', () => {
+    let r = customerSends(fresh(), 'c1', '2 thali 1 baje', T0);   // ask 1
+    const spoken = [...says(r.effects)];
+    for (let i = 1; i <= 6; i++) {                                 // "corrections" keep coming (e.g. its own echo)
+      r = cookSays(r.state, String(2 + i), T0 + i * 5000);
+      spoken.push(...says(r.effects));
+    }
+    const asks = spoken.filter((x) => /^Sharma ji, \d+ thali/.test(x)).length;
+    expect(asks).toBeLessThanOrEqual(4);
+    expect(r.state.dialog).toBe(null);
+    expect(r.state.orders[0].status).toBe('pending');
+    expect(says(tick(r.state, T0 + 40000).effects)).toEqual([]);   // and it stays quiet
+  });
 });
