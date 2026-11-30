@@ -111,6 +111,12 @@ function unclear(k, now) {
   if (d.attempts === 1) { k.say(k.t('sayAgain'), { kind: 'question', orderId: d.orderId }); k.listen(d.kind === 'confirm' ? 'number' : 'yesno'); return; }
   if (d.attempts === 2) { k.say(k.t('yesOrNo'), { kind: 'question', orderId: d.orderId }); k.listen('yesno'); return; }
   // 3rd time: stop asking, leave it on screen with buttons
+  leaveOnButtons(k, now);
+}
+
+// Stop asking: the order waits on screen with Yes / No buttons (and is picked up again later).
+function leaveOnButtons(k, now) {
+  const d = k.state.dialog;
   if (d.kind === 'confirm') {
     const o = orderById(k.state, d.orderId);
     if (o) o.status = 'pending';
@@ -204,7 +210,9 @@ export function onNoReply(prev, now) {
     k.listen(d.kind === 'confirm' ? 'number' : 'yesno');
     return k.done();
   }
-  unclear(k, now);
+  // Silent twice: she is busy. Don't keep talking; leave it on screen with buttons.
+  // (The "Phir boliye" ladder is only for when something unclear was heard.)
+  leaveOnButtons(k, now);
   return k.done();
 }
 

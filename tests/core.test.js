@@ -146,12 +146,16 @@ describe('voice flow details', () => {
     expect(says(r.effects)).toContain('Sharma ji, 2 thali, 1 pm. Yes?');
   });
 
-  it('nothing heard: repeat once, then the ladder', () => {
+  it('nothing heard: repeat once, then leave it on the buttons (no more talking)', () => {
     let r = withOrder();
     r = noReply(r.state, T0 + 6000);
     expect(says(r.effects)).toEqual(['Sharma ji, 2 thali, 1 pm. Yes?']);
     r = noReply(r.state, T0 + 12000);
-    expect(says(r.effects)).toEqual(['Please say that again.']);
+    expect(r.state.dialog).toBe(null);
+    expect(r.state.orders[0].status).toBe('pending');
+    expect(says(r.effects)).toHaveLength(1); // one short line that the buttons are there, then quiet
+    r = noReply(r.state, T0 + 18000);
+    expect(says(r.effects)).toEqual([]);
   });
 
   it('asks "Sach mein?" when a regular orders over 3x their usual', () => {
