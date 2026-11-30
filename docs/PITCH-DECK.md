@@ -38,7 +38,7 @@ Mumbai first · Hindi, Marathi and English, mixed the way cooks really speak.
 - Home chefs, tiffin services and small caterers in Indian cities. Mostly women. Usually one cook, a helper or two,
   and a delivery person, in a home kitchen.
 - Mumbai alone: about 27.8 lakh households (Census 2011). Home-food platforms show one home chef per 20–40 member
-  households; about 1 in 10 runs a daily kitchen. That is roughly **7,000–14,000 daily home kitchens in Mumbai**.
+  households; about 1 in 10 runs a daily kitchen. That is roughly **7,000–14,000 daily home kitchens in Mumbai** (our estimate: an educated guess, not a survey).
 - Each kitchen feeds dozens of regular households, every day, twice a day.
 - The same pattern exists in every Indian city where tiffin culture is strong (Pune, Bengaluru, Delhi NCR, Ahmedabad).
 
@@ -188,7 +188,7 @@ buttons are always there.
 
 ## 14. How we'll know it works
 
-Pilot: 10 kitchens, a normal week vs a Nirhast week, matching weekdays and order volumes.
+Pilot targets, not results yet: 10 kitchens, a normal week vs a Nirhast week, matching weekdays and order volumes.
 
 - **Missed or wrong orders halve.** (Restaurant orders repeated back had problems 7% of the time vs 20% when not.)
 - **Phone pick-ups in one cooking hour halve.**
