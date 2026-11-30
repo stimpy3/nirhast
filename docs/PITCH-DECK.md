@@ -127,8 +127,8 @@ A busy cook does not want a talking app. Nirhast is designed to interrupt as lit
 - **No Swiggy or Zomato commission** on her own regulars.
 - Nirhast connects to the kitchen's WhatsApp through the official WhatsApp Business Platform (Meta Cloud API, or a
   provider such as Twilio).
-- Working today: a real phone messages the kitchen and gets the real menu back through Nirhast (Twilio sandbox).
-  **[CHECK: true only once the whatsapp-test branch is merged into main; otherwise say "tested on a branch"]**
+- Tested with a real phone: it messaged the kitchen and got the real menu back through Nirhast (Twilio sandbox).
+  This real-phone link is not in the submitted build, which shows the same rules in a simulated chat.
 
 ---
 
@@ -143,7 +143,7 @@ Core flow, end to end: customer WhatsApp message → order completed with the cu
 - **Voice out and translation:** Sarvam (Bulbul voice, Mayura translation).
 - **Data:** SQLite on the server: orders, feedback and daily counts across days.
 - **The cook needs one screen: Kitchen**, plus Insights and Setup for the owner. The Chat tab only simulates the customer's normal WhatsApp for demos; real customers use their own WhatsApp.
-- 78 automated tests. Starts with one command (`docker compose up`) and **runs without any keys**.
+- 92 automated tests. Starts with one command (`docker compose up`) and **runs without any keys**.
 
 Honest about what is simulated: the order history behind the forecast is sample data; minutes saved is an estimate
 (60 s per message answered, 20 s per voice action); voice signatures are a demo switch.

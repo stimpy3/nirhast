@@ -82,12 +82,19 @@ function markSeen() {
 }
 
 const PAD = 8; // space around the highlighted element
+const SIDE_MIN = 992; // from this window width there is room for the bubble beside the 448px app column
 
 export default function Tour({ open, onClose, setTab, full = false, lang = 'en' }) {
   const [i, setI] = useState(0);
   const [rect, setRect] = useState(null);
   const [mini, setMini] = useState(false); // tour shrunk to a pill so the page underneath is fully visible
   const nextRef = useRef(null);
+  const [wide, setWide] = useState(() => window.innerWidth >= SIDE_MIN);
+  useEffect(() => {
+    const onResize = () => setWide(window.innerWidth >= SIDE_MIN);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   const step = TOUR_STEPS[i];
   const last = i === TOUR_STEPS.length - 1;
   const L = LABELS[lang] || LABELS.en;
@@ -139,7 +146,7 @@ export default function Tour({ open, onClose, setTab, full = false, lang = 'en' 
 
   if (!open) return null;
 
-  if (mini) {
+  if (mini && !wide) {
     return (
       <button className="tour-pill" onClick={() => setMini(false)}>
         {L.tour} {i + 1} {L.of} {TOUR_STEPS.length} · {L.resume}
@@ -147,10 +154,15 @@ export default function Tour({ open, onClose, setTab, full = false, lang = 'en' 
     );
   }
 
-  // Put the bubble below the highlight if there is room, otherwise above; centred when nothing is highlighted.
+  // Wide screens: beside the app, so it never covers it. Narrow screens: below the highlight if there is room,
+  // otherwise above. Centred when nothing is highlighted.
+  const side = wide && !!step.target;
+  const compact = !side && step.place === 'top';
   const vh = window.innerHeight;
   let bubbleStyle;
-  if (step.place === 'top') {
+  if (side) {
+    bubbleStyle = undefined; // placed by .tour-bubble.side
+  } else if (step.place === 'top') {
     bubbleStyle = { top: 64 };
   } else if (rect) {
     const below = rect.top + rect.height + 12;
@@ -165,11 +177,11 @@ export default function Tour({ open, onClose, setTab, full = false, lang = 'en' 
       {rect
         ? <div className="tour-spot" style={rect} aria-hidden="true" />
         : <div className="tour-dim" aria-hidden="true" />}
-      <div className={`tour-bubble ${step.place === 'top' ? 'compact' : ''}`} style={bubbleStyle}>
+      <div className={`tour-bubble ${side ? 'side' : ''} ${compact ? 'compact' : ''}`} style={bubbleStyle}>
         <div className="tour-top">
           <span className="tour-count">{i + 1} {L.of} {TOUR_STEPS.length}</span>
           <span className="tour-top-actions">
-            {step.place === 'top' && <button className="tour-skip" onClick={() => setMini(true)}>{L.hide}</button>}
+            {compact && <button className="tour-skip" onClick={() => setMini(true)}>{L.hide}</button>}
             {i > 0 && <button className="tour-skip" onClick={() => setI(0)}>{L.restart}</button>}
             {!last && <button className="tour-skip" onClick={close}>{L.skip}</button>}
           </span>

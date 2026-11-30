@@ -696,6 +696,9 @@ button.forecast-card.k-plain b { font-size: 16px; line-height: 1.4; }
 .tour-bubble.compact .tour-dots { display: none; }
 .tour-bubble.compact .tour-back, .tour-bubble.compact .tour-next { min-height: 40px; padding: 0 18px; font-size: 14px; }
 
+/* Wide screens: the bubble sits to the right of the app column, never on top of it */
+.tour-bubble.side { top: 50%; transform: translateY(-50%); left: calc(50% + 244px); right: auto; margin: 0; width: min(360px, calc(50vw - 260px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
+
 /* Tour shrunk to a pill: the page underneath is fully visible; tap to continue */
 .tour-pill { position: fixed; top: 12px; left: 0; right: 0; margin-inline: auto; width: max-content; z-index: 1000;
   min-height: 40px; padding: 0 18px; border-radius: 9999px; border: none; background: #1E1F24; color: #fff;

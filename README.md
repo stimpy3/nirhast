@@ -44,7 +44,7 @@ npm run build
 npm start            # http://localhost:8080
 ```
 
-Tests: `npm test` (50 tests).
+Tests: `npm test` (92 tests).
 
 ---
 
@@ -167,7 +167,8 @@ What is simulated is listed here and in [DEMO.md](DEMO.md), and the demo tools o
   WhatsApp Business Cloud API, which needs Meta's approval to link a kitchen's own number.
 - **"Speaking as" switch** (Setup screen, `?demo=1`) instead of voice profiles (recognising the speaker by voice is a later step).
 - **Random-phrase owner check** for cancel, refund and price change.
-- **Data stays in this browser** (localStorage). There is no sync.
+- **One kitchen, no accounts.** Orders, feedback and daily counts are saved in a SQLite database on the server; the
+  static live link has no server, so there data stays in the browser. A page reload starts a fresh demo day.
 
 Honest limits:
 
@@ -198,7 +199,7 @@ src/speech/               audio recorder + WAV encoder, browser recognition, Sar
 src/ui/                   React screens (start, kitchen, customer chat, owner); uiText.js = screen text
 server/index.js           serves the app; calls Wispr Flow, Groq and Sarvam only if their keys are set
 server/ai.js              the sorting prompt and the Groq / Sarvam calls
-tests/                    50 tests, including every "done when" check from our build prompt
+tests/                    92 tests, including every "done when" check from our build prompt
 ```
 
 ## Tests

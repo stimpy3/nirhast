@@ -33,7 +33,7 @@ in buttons).
 - **WhatsApp is simulated** (the Chat tab). The real version uses the WhatsApp Business Cloud API, which needs
   Meta's approval to connect a kitchen's own number.
 - **"Speaking as"** stands in for recognising the speaker by voice.
-- **Data stays in the browser** (no server database yet).
+- **Data** is saved in a database on the server; the static live link has no server, so there it stays in the browser.
 - **Speech in** uses Groq Whisper until Wispr Flow API access is approved; without keys, Chrome's own
   recognition. **Voice out** uses Sarvam; without a key, the browser's voice. **Understanding** uses the Groq
   LLM only to label messages; without a key, word rules. The app never stops if a service fails: it falls back

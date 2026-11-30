@@ -9,6 +9,8 @@ the differentiators get the time. Every scene shows the product working, not sli
 - **Reset the demo** (`?demo=1` → Demo tools → Reset), then reload without `?demo=1` so no demo tools show.
 - Phone: WhatsApp open on the chat with the kitchen number. If using Twilio, send `join although-theory` again first
   (it lasts 72 hours).
+- After the last reload, set closing time to **11:59 pm** in **Setup** if recording in the evening, or the closing
+  warning interrupts.
 - Quiet room, laptop mic close to you. Screen recorder at 1080p (OBS or Windows Game Bar: Win+Alt+R).
 - Record the phone with a second phone, or mirror it on screen (Windows "Phone Link").
 - **No phone?** Use the Chat tab instead of WhatsApp in every scene; it runs exactly the same rules.
@@ -25,7 +27,7 @@ the differentiators get the time. Every scene shows the product working, not sli
 | **1:35–1:50** Different #2: noise is never a yes | Kitchen | Make a noise or mumble → "Phir boliye". Mumble again → "Haan ya nahi boliye" → big buttons appear. *"Noise never counts as yes."* (Optional: say **"galat, wapas"** to show undo.) |
 | **1:50–2:15** Different #5: runs the kitchen | Kitchen | Say **"ab kya banaun?"** → it says what to cook first. Say **"aaj kitne thali?"** → prep count. Say **"abhi mat bolo"** → "10 minute?" → quiet. *"It tells her what to cook first, how much to prep — and stays quiet when she asks."* |
 | **2:15–2:40** Different #3: speaks like Mumbai kitchens | Kitchen language → **मराठी**; phone in English | Customer sends `Can you deliver to Bandra tomorrow?` → the cook hears it **in Marathi**. Answer in Marathi, e.g. **"हो, उद्या येईल"**. Phone shows her words + English translation. *"Hindi, Marathi, English, mixed — the customer and the cook each use their own language."* |
-| **2:40–2:52** Different #5: forecast | Insights tab | Show **Today's forecast 18–22** and the bars. *"Every morning it tells her how many thalis to expect, from her own last four Saturdays."* |
+| **2:40–2:52** Different #5: forecast | Insights tab | Show **Today's forecast** and the bars (read the numbers on screen). *"Every morning it tells her how many thalis to expect, from the same weekday over the last four weeks."* |
 | **2:52–3:00** Close | Kitchen | *"Rules decide, the AI only sorts — so it never invents a price or a promise. Nirhast: the business keeps running while she cooks."* |
 
 ## Optional extra line (only if there are seconds left)
