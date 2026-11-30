@@ -116,6 +116,7 @@ A busy cook does not want a talking app. Nirhast is designed to interrupt as lit
 - **Remembers customers:** saved addresses and usual orders. A regular writes "usual 1 baje"; the cook still confirms.
 - **Customer feedback, sorted:** praise, complaints and suggestions are labelled with topics ("cold food", "late"),
   and a 1–5 rating is asked after delivery, once a day. Low ratings go straight to the owner.
+- **"Needs you":** anything she didn't answer (orders, customer questions) waits behind a bell with a count, showing how long it has waited. Every 10 minutes, at a calm moment, it says "Sharma ji's order has been waiting 15 minutes for your answer" and asks again. Quiet mode silences it.
 - **"Saved today":** messages answered for her and actions done by voice, counted live.
 
 ---
@@ -267,7 +268,7 @@ Full methods: docs/VOICE-METHODS.md in the repo.
 - **Batches:** group orders by dish and delivery slot, read aloud: "Pehle 8 thali, 1 baje, Dadar wale."
 - **Voice signatures:** know whether the owner or a helper is speaking.
 - **Many kitchens:** phone-number login, each kitchen's data separate.
-- **On-screen alert banner** for late orders and closing time.
+- **More voice commands:** "Kitne order baaki?" and "Sharma ji ko bolo, 10 minute late" (a custom WhatsApp message, read back before sending).
 
 ---
 

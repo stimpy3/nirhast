@@ -1,6 +1,6 @@
 // The controller: connects the engine (rules) with speech in/out, AI sorting and timers.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createInitialState, customerSends, cookSays, noReply, pressButton, tick, setSpeakingAs, setLang as setLangRule, toggleToday, setHours, updateItem, addItem, removeItem, bump, TIMING } from '../core/store.js';
+import { createInitialState, customerSends, cookSays, noReply, pressButton, tick, setSpeakingAs, setLang as setLangRule, toggleToday, setHours, updateItem, addItem, removeItem, bump, TIMING, needsYou, askNow as askNowRule } from '../core/store.js';
 import { cookRuleText, MIN_CONFIDENCE, ESCALATE_TYPES } from '../core/intents.js';
 import { LANGS, safeLang, line as i18nLine, WEEKDAYS, clockLabel } from '../core/i18n.js';
 import { sampleHistory, dayKey } from '../core/history.js';
@@ -247,6 +247,9 @@ export function useNirhast() {
     apply((st) => customerSends(st, customerId, msg, clock(), sorted, { cookText }));
   }, [apply, clock, sortWithAI, translate]);
 
+  // "Needs you": tap an item to have it asked right now.
+  const askNow = useCallback((kind, id) => { apply((s) => askNowRule(s, kind, id, clock())); }, [apply, clock]);
+
   const press = useCallback((orderId, answer) => {
     if (windowRef.current) { playSound('micOff'); windowRef.current = null; } // a tap answers too
     const r = apply((s) => pressButton(s, orderId, answer, clock()));
@@ -446,7 +449,7 @@ export function useNirhast() {
 
   return {
     state, now, mic, engine, config, line, heard, interim, phrase, error, notice, started, history, forecast,
-    start, handleCookText, sendCustomer, press, setSpeaker, ruko, micStop, micListen, micOff: mic === 'paused', reset, setLang, toggleDish, setHour, editDish, addDish, removeDish,
+    start, handleCookText, sendCustomer, press, askNow, needs: needsYou(state, now), setSpeaker, ruko, micStop, micListen, micOff: mic === 'paused', reset, setLang, toggleDish, setHour, editDish, addDish, removeDish,
     listening: Boolean(windowRef.current), levelRef,
   };
 }

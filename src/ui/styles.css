@@ -663,3 +663,28 @@ button.forecast-card.k-plain b { font-size: 16px; line-height: 1.4; }
 @media (prefers-reduced-motion: reduce) { .tour-bubble { animation: none; } .tour-spot { transition: none; } }
 
 .tour-top-actions { display: inline-flex; gap: 14px; }
+
+/* ---- "Needs you": bell with count + list of waiting items ---- */
+.bell { position: relative; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-2); background: #fff; color: var(--ink-2); display: grid; place-items: center; cursor: pointer; }
+.bell.on, .bell:hover { border-color: #9C8FE8; color: #5B4DA8; }
+.bell-count { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9999px; background: #F89880; color: #1E1F24; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+.needs { position: fixed; top: 60px; left: 0; right: 0; margin-inline: auto; width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 150px); overflow-y: auto; z-index: 900;
+  background: #fff; border-radius: 20px; border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(17, 12, 38, 0.18); padding: 16px; }
+.needs-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.needs-head h2 { font-size: 20px; font-weight: 800; margin: 0; }
+.needs-close { border: none; background: none; width: 40px; height: 40px; display: grid; place-items: center; cursor: pointer; color: var(--muted); }
+.needs-empty { color: var(--muted); margin: 8px 0 12px; }
+.needs-list { list-style: none; margin: 0; padding: 0; }
+.needs-item { padding: 12px 0; border-top: 1px solid var(--line); }
+.needs-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.needs-kind { font-size: 11px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #5B4DA8; }
+.needs-wait { font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 9999px; }
+.needs-wait.ok { background: #B6AAF2; color: #1E1F24; }
+.needs-wait.warn { background: #F89880; color: #1E1F24; }
+.needs-wait.late { background: #1E1F24; color: #fff; }
+.needs-name { font-size: 16px; }
+.needs-text { margin: 2px 0 10px; color: var(--ink-2); font-size: 14px; line-height: 1.45; }
+.needs-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.needs-actions .answer.small { min-height: 44px; padding: 0 18px; flex: 0 0 auto; display: inline-flex; flex-direction: row; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; }
+.needs-ask { min-height: 44px; padding: 0 16px; border-radius: 9999px; border: 1.5px solid var(--line-2); background: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.needs-hint { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }

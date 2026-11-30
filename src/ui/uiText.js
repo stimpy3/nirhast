@@ -3,6 +3,7 @@
 
 export const UI = {
   en: {
+    needsTitle: 'Needs you', needsEmpty: 'Nothing is waiting for you.', needsHint: 'Reminded by voice every 10 minutes, unless quiet mode is on.', waitingMin: 'waiting {m} min', askMe: 'Ask me now', needsOrder: 'Order', needsQuestion: 'Question', needsBell: 'Things waiting for you',
     back: 'Back',
     fcRowWeighted: 'Average, recent weeks count more', fcRowTrend: 'This week vs last week', fcRowRange: 'Expected today', fcPrepTitle: 'Plan to make', fcBusiestLbl: 'Busiest time', fcSoFarLbl: 'Orders so far',
     pipeline: 'Order pipeline', updatedNow: 'Updated just now', tagToday: 'Today', tagToCook: 'To cook', tagNeedsYou: 'Needs you', msgsAnswered: 'messages answered', doneByVoice: 'done by voice',
@@ -134,6 +135,7 @@ export const UI = {
     noSpeech: 'No speech recognition here. Type below.', micUnavailable: 'Mic not available. Type below.',
   },
   hi: {
+    needsTitle: 'आपका इंतज़ार', needsEmpty: 'कुछ भी बाकी नहीं।', needsHint: 'हर 10 मिनट आवाज़ से याद दिलाएगा, शांत मोड में नहीं।', waitingMin: '{m} मिनट से इंतज़ार', askMe: 'अभी पूछो', needsOrder: 'ऑर्डर', needsQuestion: 'सवाल', needsBell: 'आपके लिए बाकी काम',
     back: 'वापस',
     fcRowWeighted: 'औसत, हाल के हफ़्ते ज़्यादा गिने', fcRowTrend: 'इस हफ़्ते बनाम पिछला', fcRowRange: 'आज की उम्मीद', fcPrepTitle: 'इतना बनाएं', fcBusiestLbl: 'सबसे व्यस्त समय', fcSoFarLbl: 'अब तक ऑर्डर',
     pipeline: 'ऑर्डर की स्थिति', updatedNow: 'अभी अपडेट हुआ', tagToday: 'आज', tagToCook: 'बनाना है', tagNeedsYou: 'आपकी ज़रूरत', msgsAnswered: 'संदेशों का जवाब', doneByVoice: 'आवाज़ से',
@@ -265,6 +267,7 @@ export const UI = {
     noSpeech: 'यहाँ आवाज़ की पहचान नहीं है। नीचे टाइप करें।', micUnavailable: 'माइक नहीं मिला। नीचे टाइप करें।',
   },
   mr: {
+    needsTitle: 'तुमची वाट', needsEmpty: 'काहीही बाकी नाही.', needsHint: 'दर 10 मिनिटांनी आवाजात आठवण, शांत मोडमध्ये नाही.', waitingMin: '{m} मिनिटांपासून वाट', askMe: 'आत्ता विचारा', needsOrder: 'ऑर्डर', needsQuestion: 'प्रश्न', needsBell: 'तुमच्यासाठी बाकी कामे',
     back: 'मागे',
     fcRowWeighted: 'सरासरी, अलीकडचे आठवडे जास्त मोजले', fcRowTrend: 'हा आठवडा विरुद्ध मागचा', fcRowRange: 'आजची अपेक्षा', fcPrepTitle: 'इतके बनवा', fcBusiestLbl: 'सर्वात गर्दीची वेळ', fcSoFarLbl: 'आतापर्यंत ऑर्डर',
     pipeline: 'ऑर्डरची स्थिती', updatedNow: 'आत्ताच अपडेट', tagToday: 'आज', tagToCook: 'बनवायचे', tagNeedsYou: 'तुमची गरज', msgsAnswered: 'संदेशांना उत्तर', doneByVoice: 'आवाजाने',

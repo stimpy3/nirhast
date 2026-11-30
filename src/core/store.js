@@ -52,6 +52,8 @@ export const cookSays = kitchen.onHeard;
 export const noReply = kitchen.onNoReply;
 export const pressButton = kitchen.onButton;
 export const tick = kitchen.tick;
+export const needsYou = kitchen.needsYou;
+export const askNow = kitchen.askNow;
 export const setSpeakingAs = kitchen.setSpeakingAs;
 export function setLang(prev, lang) { return { ...prev, lang }; }
 

@@ -14,6 +14,7 @@ export const TIMING = {
   lateAlertMs: 10 * 60 * 1000,
   closingWarnMs: 30 * 60 * 1000,
   defaultQuietMin: 10,
+  remindEveryMs: 10 * 60 * 1000, // "Needs you": remind about unanswered items every 10 minutes
 };
 
 const CMD = {
@@ -122,6 +123,10 @@ function leaveOnButtons(k, now) {
     if (o) o.status = 'pending';
     k.say(k.t('useButtons'), { kind: 'info', orderId: d.orderId });
   } else {
+    if (d.kind === 'ownerQ') { // the question waits in "Needs you" and is reminded later, not asked again now
+      const q = k.state.ownerQueue.find((x) => x.id === d.questionId);
+      if (q && q.status === 'open') { q.status = 'waiting'; q.waitingSince = q.waitingSince || now; }
+    }
     k.say(k.t('askLater'));
   }
   k.state.dialog = null;
@@ -563,6 +568,17 @@ export function tick(prev, now) {
     k.log('Asked for today\'s menu');
   }
 
+  // "Needs you": every 10 minutes, at a calm moment, remind about the oldest unanswered item, with how long it
+  // has waited, and ask it again. Quiet mode and any open question come first.
+  if (!s.dialog && !s.quietUntil && now - (s.lastReminderAt || 0) >= TIMING.remindEveryMs) {
+    const item = needsYou(s, now).find((x) => x.reminder && now - x.since >= TIMING.remindEveryMs);
+    if (item) {
+      s.lastReminderAt = now;
+      reopen(k, item, now);
+      return k.done();
+    }
+  }
+
   if (s.quietUntil && now >= s.quietUntil) {
     s.quietUntil = null;
     const waiting = s.orders.filter((o) => o.status === 'awaiting').length + s.ownerQueue.filter((q) => q.status === 'open').length;
@@ -578,5 +594,56 @@ export function tick(prev, now) {
   }
 
   startNext(k, now);
+  return k.done();
+}
+
+// ---------- "Needs you": everything waiting on the cook ----------
+// Orders left on the buttons, orders snoozed with "later", and customer questions she has not answered.
+// Oldest first. `reminder` = not already being asked automatically (so the 10-minute reminder may bring it back).
+export function needsYou(state, now) {
+  const items = [];
+  for (const o of state.orders) {
+    const snoozed = state.snoozed[o.id] && state.snoozed[o.id] > now;
+    if (o.status === 'pending' || (o.status === 'awaiting' && snoozed)) {
+      const c = customerOf(state, o);
+      items.push({ kind: 'order', id: o.id, name: c?.name || '', since: o.createdAt || now, reminder: o.status === 'pending', order: o });
+    }
+  }
+  for (const q of state.ownerQueue) {
+    if (q.status !== 'open' && q.status !== 'waiting') continue;
+    const c = state.customers.find((x) => x.id === q.customerId);
+    items.push({ kind: 'question', id: q.id, name: c?.name || '', since: q.at || now, reminder: q.status === 'waiting', question: q });
+  }
+  return items
+    .map((x) => ({ ...x, waitMin: Math.max(0, Math.floor((now - x.since) / 60000)) }))
+    .sort((a, b) => a.since - b.since);
+}
+
+// Say how long it has waited, then ask it again (order: confirm; question: ask for the answer).
+function reopen(k, item, now) {
+  const s = k.state;
+  const min = Math.max(1, Math.floor((now - item.since) / 60000));
+  if (item.kind === 'order') {
+    const o = orderById(s, item.id);
+    if (!o) return;
+    o.status = 'awaiting'; delete s.snoozed[o.id];
+    k.say(k.t('remindOrder', { name: item.name, min }), { kind: 'info', orderId: o.id });
+    startConfirm(k, o);
+  } else {
+    const q = s.ownerQueue.find((x) => x.id === item.id);
+    if (!q) return;
+    q.status = 'open';
+    k.say(k.t('remindQ', { name: item.name, min }), { kind: 'info' });
+    askDialog(k, { kind: 'ownerQ', questionId: q.id, stage: 'answer' }, k.t('ownerQAsk', { name: item.name, q: (q.cookText || q.text).replace(/\?+$/, '') }), 'free');
+  }
+  k.log(`Reminder: ${item.kind} ${item.id} waited ${min} min`);
+}
+
+// The cook taps an item in "Needs you": ask it now (if nothing else is being asked).
+export function askNow(prev, kind, id, now) {
+  const k = ctx(prev, now);
+  if (k.state.dialog) return k.done();
+  const item = needsYou(k.state, now).find((x) => x.kind === kind && x.id === id);
+  if (item) reopen(k, item, now);
   return k.done();
 }

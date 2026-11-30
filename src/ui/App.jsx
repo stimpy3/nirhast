@@ -8,7 +8,7 @@ import Tour, { tourSeen } from './Tour.jsx';
 import Orb from './vendor/reactbits/Orb.jsx';
 import {
   MicIcon, MicOffIcon, StopIcon, ClockIcon, HomeIcon, ChatIcon, StoreIcon, SlidersIcon, UtensilsIcon,
-  ArrowRightIcon, SendIcon, DoubleCheckIcon, EarIcon, HistoryIcon, QuestionIcon, MoreIcon, ArrowLeftIcon, ChevronLeftIcon, CheckIcon,
+  ArrowRightIcon, SendIcon, DoubleCheckIcon, EarIcon, HistoryIcon, QuestionIcon, MoreIcon, ArrowLeftIcon, ChevronLeftIcon, CheckIcon, BellIcon,
   XIcon, PlusIcon, ChartIcon, PauseIcon, BoltIcon,
 } from './icons.jsx';
 
@@ -42,6 +42,7 @@ export default function App() {
   // Guided tour on first visit, but only where there are no AI keys (live link, judges' Docker).
   // With keys (the team's demo laptop) it never pops up by itself; the "?" button still opens it.
   const [tourOpen, setTourOpen] = useState(false);
+  const [needsOpen, setNeedsOpen] = useState(false);
   const hasKeys = Boolean(n.config.groq || n.config.sarvam);
   useEffect(() => { if (n.config.checked && !hasKeys && !tourSeen()) setTourOpen(true); }, [n.config.checked, hasKeys]);
 
@@ -52,6 +53,10 @@ export default function App() {
           ? <button className="top-back" onClick={goBack} aria-label={t('back')}><ChevronLeftIcon size={22} /><span>{t(TABS.find(([id]) => id === tab)[1])}</span></button>
           : <div className="brand"><img className="logo-mark" src="./logo-lavender.png" alt="" width="26" height="26" /><span className="brand-name">Nirhast</span></div>}
         <div className="top-right">
+          <button className={`bell ${needsOpen ? 'on' : ''}`} onClick={() => setNeedsOpen((v) => !v)} aria-label={`${t('needsBell')}: ${n.needs.length}`} aria-expanded={needsOpen}>
+            <BellIcon size={20} />
+            {n.needs.length > 0 && <span className="bell-count">{n.needs.length}</span>}
+          </button>
           <button className="tour-help" onClick={() => setTourOpen(true)} aria-label="Show the guided tour"><QuestionIcon size={20} /></button>
           <button className={`avatar ${tab === 'owner' ? 'on' : ''}`} onClick={() => setTab('owner')} aria-label={t('tabOwner')}>
             <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="16" r="8.5" /><path d="M0 46c1-11 9-17 20-17s19 6 20 17z" /></svg>
@@ -73,7 +78,47 @@ export default function App() {
           </button>
         ))}
       </nav>
+      {needsOpen && <NeedsPanel n={n} t={t} onClose={() => setNeedsOpen(false)} />}
       <Tour open={tourOpen} onClose={() => setTourOpen(false)} setTab={setTabRaw} full={hasKeys} />
+    </div>
+  );
+}
+
+// "Needs you": everything waiting on the cook, oldest first, with how long it has waited.
+// Under 10 min = lavender, 10-30 min = coral, over 30 min = black. Reminded by voice every 10 minutes.
+function NeedsPanel({ n, t, onClose }) {
+  const { state } = n;
+  const lang = state.lang;
+  const tone = (m) => (m >= 30 ? 'late' : m >= 10 ? 'warn' : 'ok');
+  return (
+    <div className="needs" role="dialog" aria-label={t('needsTitle')}>
+      <div className="needs-head">
+        <h2>{t('needsTitle')}</h2>
+        <button className="needs-close" onClick={onClose} aria-label="Close"><XIcon size={20} /></button>
+      </div>
+      {n.needs.length === 0 && <p className="needs-empty">{t('needsEmpty')}</p>}
+      <ul className="needs-list">
+        {n.needs.map((x) => (
+          <li key={x.kind + x.id} className="needs-item">
+            <div className="needs-top">
+              <span className="needs-kind">{x.kind === 'order' ? t('needsOrder') : t('needsQuestion')}</span>
+              <span className={`needs-wait ${tone(x.waitMin)}`}>{t('waitingMin', { m: x.waitMin })}</span>
+            </div>
+            <b className="needs-name">{x.name} ji</b>
+            <p className="needs-text">
+              {x.kind === 'order'
+                ? `${itemsText(state, x.order.items, lang)}${x.order.promised ? ` • ${timeLabel(lang, x.order.promised)}` : ''}`
+                : (x.question.cookText || x.question.text)}
+            </p>
+            <div className="needs-actions">
+              {x.kind === 'order' && <button className="answer yes small" onClick={() => n.press(x.id, 'yes')}><CheckIcon size={16} />{t('yes')}</button>}
+              {x.kind === 'order' && <button className="answer no small" onClick={() => n.press(x.id, 'no')}><XIcon size={16} />{t('no')}</button>}
+              <button className="needs-ask" onClick={() => { n.askNow(x.kind, x.id); onClose(); }}>{t('askMe')}</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="needs-hint">{t('needsHint')}</p>
     </div>
   );
 }
