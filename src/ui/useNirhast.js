@@ -9,7 +9,7 @@ import { speak, stopSpeaking, ttsAvailable } from '../speech/tts.js';
 import { playSound, preloadSounds, soundCues } from '../speech/sounds.js';
 import { BrowserRecognizer, WisprRecognizer, browserSpeechAvailable } from '../speech/recognizers.js';
 import { makeT } from './uiText.js';
-import { isEcho } from '../core/echo.js';
+import { stripEcho } from '../core/echo.js';
 
 const STORAGE_KEY = 'nirhast-demo-v2';
 const AI_TIMEOUT_MS = 5000;
@@ -192,10 +192,12 @@ export function useNirhast() {
       if (source === 'voice') return; // half-duplex guard: ignore what the mic hears while we speak
       queueRef.current = []; stopSpeaking(); // typed input interrupts
     }
-    // Echo guard: the mic heard the app's own line (speaker -> room -> mic), not the cook. Ignore it.
-    if (source === 'voice' && isEcho(text, spokenRef.current, Date.now())) {
-      setHeard({ text, status: 'ignored' });
-      return;
+    // Echo guard: the mic heard the app's own line (speaker -> room -> mic). Cut that part off; if the cook's
+    // answer came right after it ("... 1 pm yes haan"), keep the answer. Nothing left: ignore it.
+    if (source === 'voice') {
+      const e = stripEcho(text, spokenRef.current, Date.now());
+      if (e.echo && !e.rest) { setHeard({ text, status: 'ignored' }); return; }
+      if (e.echo) text = e.rest;
     }
     if (windowRef.current) playSound('micOff'); // the answer was heard: listening window closes
     windowRef.current = null;
